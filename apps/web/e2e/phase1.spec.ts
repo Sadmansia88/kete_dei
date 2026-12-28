@@ -94,7 +94,7 @@ test('opening hours save together and refuse nonsense', async () => {
 
 test('the admin rejects with a reason, the owner resends, the admin approves', async () => {
   await signIn(admin, 'admin@ketedei.test', 'KeteDei-dev-2026');
-  await admin.waitForURL('**/admin/salons');
+  await admin.waitForURL('**/admin');
   const review = () => admin.getByRole('article').filter({ hasText: salonName });
   await admin.goto('/admin/salons');
   await review().getByRole('button', { name: 'Reject' }).click();

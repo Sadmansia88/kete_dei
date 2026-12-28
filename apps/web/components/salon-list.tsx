@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { formatBdt, formatDistance, localName } from '@ketedei/business-logic';
 import type { Translate } from '@ketedei/i18n';
 import type { Locale } from '@ketedei/types';
+import { Rating } from './stars';
 import { photoUrl } from '@/lib/photos';
 import type { FoundSalon } from '@/services/salons';
 
@@ -26,6 +27,7 @@ export function SalonList({ salons, t, locale }: { salons: FoundSalon[]; t: Tran
                 <span className="text-sm text-muted">
                   {s.area}, {localName({ name: s.district_name, name_bn: s.district_name_bn }, locale)} · {t(`audience.${s.audience}`)}
                 </span>
+                {s.rating !== null && <span className="text-sm"><Rating rating={s.rating} count={s.review_count} t={t} locale={locale} /></span>}
                 <span className="text-sm">
                   <span className={s.is_open ? 'font-semibold text-success' : 'text-muted'}>{t(s.is_open ? 'salon.open' : 'salon.closed')}</span>
                   {s.min_price !== null && <> · {t('find.from', { price: formatBdt(s.min_price, locale) })}</>}

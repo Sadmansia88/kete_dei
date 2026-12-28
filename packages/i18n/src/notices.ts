@@ -5,8 +5,8 @@ import type { MessageKey, Translate } from './index';
 type Data = Partial<Record<'booking_id' | 'salon_name' | 'salon_name_bn' | 'customer_name' | 'date' | 'reason' | 'starts_at' | 'expected_at', string>> & { serial?: number };
 export type Notice = { kind: string; salon_id: string | null; data: unknown };
 
-const FOR_CUSTOMERS = ['booking_confirmed', 'booking_cancelled', 'booking_moved', 'turn_near', 'turn_called', 'appointment_soon'];
-const FOR_SALONS = ['salon_approved', 'salon_rejected', 'salon_suspended', 'booking_new', 'customer_cancelled', 'customer_moved'];
+const FOR_CUSTOMERS = ['booking_confirmed', 'booking_cancelled', 'booking_moved', 'turn_near', 'turn_called', 'appointment_soon', 'complaint_answered'];
+const FOR_SALONS = ['salon_approved', 'salon_rejected', 'salon_suspended', 'booking_new', 'customer_cancelled', 'customer_moved', 'review_new'];
 
 /** The sentence and the page a notice leads to. The same words are used on screen and in push alerts. */
 export function noticeText({ kind, salon_id, data }: Notice, t: Translate, locale: Locale): { text: string; href: string } | null {
@@ -20,6 +20,7 @@ export function noticeText({ kind, salon_id, data }: Notice, t: Translate, local
     customer: d.customer_name ?? '', reason: d.reason ?? '', slot, time: time ? formatTime(time, locale) : '',
   });
   const href = FOR_CUSTOMERS.includes(kind) ? `/bookings/${d.booking_id}`
+    : kind === 'review_new' ? `/business/${salon_id}/reviews`
     : kind.startsWith('salon_') ? `/business/${salon_id}` : `/business/${salon_id}/bookings${d.date ? `?date=${d.date}` : ''}`;
   return { text, href };
 }

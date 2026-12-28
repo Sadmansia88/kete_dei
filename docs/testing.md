@@ -21,7 +21,7 @@ For browser tests, install Chromium once with `pnpm --filter @ketedei/web exec p
 
 ## Results, 28 December 2026
 
-33 unit, 74 database and 34 browser tests passed. They ran against PostgreSQL 16 with Supabase Auth 2.180 and PostgREST 13 started individually, because Docker images were not reachable. Photo uploads were tested against a small stand-in for Supabase Storage that applies the same database policies. Live updates were tested against a small stand-in for Supabase Realtime that uses the same listening rules. Push alerts were tested up to the point where they leave our server; no real phone has received one yet.
+35 unit, 88 database and 44 browser tests passed. They ran against PostgreSQL 16 with Supabase Auth 2.180 and PostgREST 13 started individually, because Docker images were not reachable. Photo uploads were tested against a small stand-in for Supabase Storage that applies the same database policies. Live updates were tested against a small stand-in for Supabase Realtime that uses the same listening rules. Push alerts were tested up to the point where they leave our server; no real phone has received one yet.
 
 The mobile app type-checks. It has not been opened on a phone or simulator, and has no booking screens yet.
 
@@ -40,7 +40,7 @@ The mobile app type-checks. It has not been opened on a phone or simulator, and 
 | 13 | Manage services | Done |
 | 14 | Walk-ins | Done |
 | 15 | Cancel bookings | Done, and appointments can be moved |
-| 16, 17 | Reviews, analytics | Phase 4 |
-| 18 | Multi-tenant security | Done for Phases 1 to 3; retest as features arrive |
+| 16, 17 | Reviews, analytics | Done; totals are checked against the rows they come from |
+| 18 | Multi-tenant security | Done for Phases 1 to 4; retest as features arrive |
 | 19 | Web and mobile share logic | Done for Phase 1 |
 | 20 | Phone, tablet and desktop | Done for all web screens so far, in both languages |

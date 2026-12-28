@@ -8,17 +8,21 @@ import { PushControl } from '@/components/live/push-control';
 import { getI18n } from '@/lib/i18n';
 import { availableSlots, getMyBooking } from '@/services/bookings';
 import { businessDate } from '@/services/salons';
+import { paidPayment, paidText } from '@/components/paid-line';
 import { BookingActions } from './actions';
+import { ComplaintButton, ReviewForm } from './feedback';
 
 export const generateMetadata = async (): Promise<Metadata> => ({ title: (await getI18n()).t('nav.bookings') });
 type Props = { params: Promise<{ bookingId: string }>; searchParams: Promise<{ move?: string }> };
 
 export default async function BookingPage({ params, searchParams }: Props) {
-  const [{ t, locale }, { booking: b, ticket, db }, query] = await Promise.all([getI18n(), getMyBooking((await params).bookingId), searchParams]);
+  const [{ t, locale }, { booking: b, ticket, review, complaints, db }, query] = await Promise.all([getI18n(), getMyBooking((await params).bookingId), searchParams]);
   const changeable = customerCanChange({ status: b.status, starts_at: b.slot?.starts_at ?? null }, new Date());
   const called = b.status === 'confirmed' && ticket?.status === 'called';
   const waiting = b.status === 'confirmed' && ticket !== null && !called;
   const active = isActiveBooking(b.status);
+  const paid = paidPayment(b.payments);
+  const reviewable = b.status === 'completed' && Date.parse(b.business_date) > Date.now() - 60 * 86_400_000;
 
   let move = null;
   if (changeable && b.slot && b.salon && query.move) {
@@ -73,6 +77,7 @@ export default async function BookingPage({ params, searchParams }: Props) {
           {formatDuration(b.duration_minutes, locale)} · {formatBdt(b.total_bdt, locale)}
           {b.barber && <> · {t('bk.with', { barber: b.barber.display_name })}</>} · {t('bk.for', { name: b.customer_name })}
         </p>
+        {paid && <p className="font-semibold">{paidText(paid, t, locale)}</p>}
         {b.salon && (
           <div className="flex flex-wrap gap-x-6 gap-y-2">
             <a href={`tel:${b.salon.phone}`} className="inline-flex items-center gap-1.5 underline"><Phone className="size-4" aria-hidden /> {formatBdPhone(b.salon.phone)}</a>
@@ -84,6 +89,17 @@ export default async function BookingPage({ params, searchParams }: Props) {
       </section>
       {active && <PushControl compact />}
       {changeable && <BookingActions id={b.id} canMove={b.slot !== null} move={move} />}
+      {reviewable && <ReviewForm bookingId={b.id} review={review} />}
+      <section className="grid justify-items-start gap-4 border-t border-line pt-6">
+        {complaints.map((c) => (
+          <div key={c.id} className="grid gap-1 border-l-4 border-gold pl-4">
+            <h2 className="text-lg">{t('cmp.yours')}: {t(`cmp.st.${c.status}`)}</h2>
+            <p className="whitespace-pre-line break-words text-muted">{c.body}</p>
+            {c.resolution && <p className="whitespace-pre-line break-words"><strong>{t('cmp.answer')}:</strong> {c.resolution}</p>}
+          </div>
+        ))}
+        {!complaints.some((c) => c.status === 'open' || c.status === 'in_progress') && <ComplaintButton bookingId={b.id} />}
+      </section>
     </div>
   );
 }

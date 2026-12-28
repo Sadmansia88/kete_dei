@@ -133,6 +133,30 @@ export const timeOffSchema = z.object({ off_on: isoDate });
 export const salonSettingsSchema = z.object({ auto_confirm_appointments: z.boolean() });
 export const locationSchema = z.object({ latitude: z.number().min(20, 'location').max(27, 'location'), longitude: z.number().min(88, 'location').max(93, 'location') });
 
+const money = z.preprocess(numeric, z.number('number').min(0, 'price').max(1_000_000, 'price').multipleOf(0.01, 'price'));
+export const paymentSchema = z.object({ amount: money.refine((n) => n > 0, 'price'), method: z.enum(['cash', 'mobile'], 'required'), note: optionalText(100) });
+export const reviewSchema = z.object({ rating: z.preprocess(numeric, z.number('rating').int('rating').min(1, 'rating').max(5, 'rating')), comment: optionalText(1000) });
+export const complaintSchema = z.object({ body: text(10, 2000) });
+export const moderateReviewSchema = z.object({ status: z.enum(['published', 'hidden']) });
+export const answerComplaintSchema = z
+  .object({ status: z.enum(['in_progress', 'resolved', 'dismissed']), resolution: optionalText(2000) })
+  .refine((v) => v.status === 'in_progress' || v.resolution, { message: 'required', path: ['resolution'] });
+export const planSchema = z.object({ name: text(2, 40), price: money, is_active: z.boolean() });
+export const subscriptionPaymentSchema = z.object({
+  key: uuid, salon_id: z.uuid('required'), plan_id: z.uuid('required'),
+  months: z.preprocess(numeric, z.number('number').int('months').min(1, 'months').max(24, 'months')), amount: money, note: optionalText(100),
+});
+export const platformSettingsSchema = z.object({
+  registrations_open: z.boolean(), support_phone: z.string().trim().transform((v, ctx) => {
+    if (!v) return null;
+    const normalized = normalizeBdPhone(v);
+    if (!normalized) ctx.addIssue({ code: 'custom', message: 'phone' });
+    return normalized;
+  }),
+  support_email: z.string().trim().toLowerCase().refine((v) => v === '' || z.email().safeParse(v).success, 'email'),
+  notice: optionalText(200), notice_bn: optionalText(200),
+});
+
 /** Search arrives in the address bar, so a bad value is ignored instead of refused. */
 const coordinate = (min: number, max: number) => z.coerce.number().min(min).max(max).optional().catch(undefined);
 export const salonSearchSchema = z.object({

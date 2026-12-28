@@ -13,7 +13,7 @@ type Db = SupabaseClient<Database>;
 const SHAPE = `id, mode, source, status, business_date, customer_name, customer_phone, customer_id, total_bdt, duration_minutes, cancel_reason, barber_id,
   salon:salons(id, slug, name, name_bn, phone, area, address_line, latitude, longitude),
   barber:barbers(display_name), items:booking_items(service_name, service:services(name, name_bn)),
-  slot:appointment_slots(starts_at), ticket:queue_tickets(serial_number, status)` as const;
+  slot:appointment_slots(starts_at), ticket:queue_tickets(serial_number, status), payments(id, amount_bdt, method, status, note)` as const;
 
 export async function listMyBookings() {
   const { user, db } = await requireProfile();
@@ -28,7 +28,12 @@ export const getMyBooking = cache(async (id: string) => {
   if (error) throw error;
   if (!data) notFound();
   const ticket = data.mode === 'live_serial' ? must(await db.rpc('get_ticket', { p_booking_id: id }))[0] ?? null : null;
-  return { booking: data, ticket, db };
+  const [review, complaints] = await Promise.all([
+    db.from('reviews').select('rating, comment, status').eq('booking_id', id).maybeSingle(),
+    db.from('complaints').select('id, body, status, resolution, created_at').eq('booking_id', id).order('created_at', { ascending: false }).then(must),
+  ]);
+  if (review.error) throw review.error;
+  return { booking: data, ticket, review: review.data, complaints, db };
 });
 
 export const listSalonDay = async (db: Db, salonId: string, date: string) =>

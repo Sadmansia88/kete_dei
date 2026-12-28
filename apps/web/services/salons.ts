@@ -11,9 +11,9 @@ type Db = SupabaseClient<Database>;
 
 export const PAGE_SIZE = 20;
 
-// PostgreSQL cannot mark a composite type's columns as required; only these five can really be null.
+// PostgreSQL cannot mark a composite type's columns as required; only these six can really be null.
 type Card = Database['public']['CompositeTypes']['salon_card'];
-type Nullable = 'name_bn' | 'description' | 'cover_path' | 'min_price' | 'distance_km';
+type Nullable = 'name_bn' | 'description' | 'cover_path' | 'min_price' | 'distance_km' | 'rating';
 export type FoundSalon = { [K in keyof Card]: K extends Nullable ? Card[K] : NonNullable<Card[K]> };
 
 
@@ -36,6 +36,10 @@ export const getSalonBySlug = cache(async (slug: string) => {
   if (error) throw error;
   return data;
 });
+
+export const listReviews = async (db: Db, salonId: string, limit = 20, offset = 0) =>
+  must(await db.from('reviews').select('id, author_name, rating, comment, created_at').eq('salon_id', salonId).eq('status', 'published')
+    .order('created_at', { ascending: false }).order('id').range(offset, offset + limit - 1));
 
 export const listDistricts = async () => must(await (await userClient()).from('districts').select('*').order('name'));
 

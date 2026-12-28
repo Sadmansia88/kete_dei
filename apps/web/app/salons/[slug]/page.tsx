@@ -4,13 +4,15 @@ import Link from 'next/link';
 import { MapPin, Phone } from 'lucide-react';
 import { closesNextDay, dhakaNow, directionsUrl, formatBdPhone, formatClock, localName, openShift } from '@ketedei/business-logic';
 import { FavouriteButton } from '@/components/favourite-button';
+import { ReviewItem } from '@/components/review-item';
+import { Rating } from '@/components/stars';
 import { PriceList } from '@/components/price-list';
 import { StatusBadge } from '@/components/status-badge';
 import { buttonVariants } from '@/components/ui/button';
 import { getI18n } from '@/lib/i18n';
 import { photoUrl } from '@/lib/photos';
 import { getUser, userClient } from '@/lib/supabase';
-import { favouriteIds, getSalonBySlug } from '@/services/salons';
+import { favouriteIds, getSalonBySlug, listReviews, salonsById } from '@/services/salons';
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -26,8 +28,9 @@ export default async function SalonPage({ params }: Props) {
   const shift = openShift(salon.business_hours, now);
   const open = shift !== null;
   const today = shift ?? dhakaNow(now).weekday;
-  const user = await getUser();
-  const saved = (await favouriteIds(await userClient(), user?.id)).has(salon.id);
+  const [user, db] = await Promise.all([getUser(), userClient()]);
+  const [favourites, reviews, [card]] = await Promise.all([favouriteIds(db, user?.id), listReviews(db, salon.id), salonsById(db, [salon.id])]);
+  const saved = favourites.has(salon.id);
   const bookable = salon.status === 'approved' && salon.services.length > 0 && salon.barbers.length > 0;
   const photo = photoUrl(salon.cover_path);
   const hours = [...salon.business_hours].sort((a, b) => a.weekday - b.weekday);
@@ -41,6 +44,7 @@ export default async function SalonPage({ params }: Props) {
           {salon.area}, {salon.district && localName(salon.district, locale)} · {t(`audience.${salon.audience}`)} ·{' '}
           <span className={open ? 'font-semibold text-success' : 'font-semibold text-danger'}>{t(open ? 'salon.open' : 'salon.closed')}</span>
         </p>
+        {card?.rating != null && <p><a href="#reviews" className="hover:underline"><Rating rating={card.rating} count={card.review_count} t={t} locale={locale} /></a></p>}
         {salon.description && <p className="max-w-[60ch] text-lg">{salon.description}</p>}
         <div className="mt-2 flex flex-wrap gap-3">
           {bookable && <Link href={`/book/${salon.slug}`} className={buttonVariants({ variant: 'gold' })}>{t('salon.book')}</Link>}
@@ -49,10 +53,18 @@ export default async function SalonPage({ params }: Props) {
       </header>
       {photo && <img src={photo} alt={t('photo.alt', { salon: localName(salon, locale) })} className="mb-12 aspect-[16/9] w-full rounded-lg object-cover sm:aspect-[21/9]" />}
       <div className="grid gap-12 lg:grid-cols-[1.6fr_1fr]">
+        <div className="grid content-start gap-12">
         <section>
           <h2 className="mb-6 border-b-2 border-gold pb-3 text-2xl">{t('salon.prices')}</h2>
           {salon.services.length ? <PriceList services={salon.services} locale={locale} /> : <p className="text-muted">{t('salon.prices.empty')}</p>}
         </section>
+        {salon.status === 'approved' && (
+          <section id="reviews">
+            <h2 className="border-b-2 border-gold pb-3 text-2xl">{t('biz.tab.reviews')}</h2>
+            {reviews.length === 0 ? <p className="pt-5 text-muted">{t('rev.none')}</p> : <ul>{reviews.map((r) => <ReviewItem key={r.id} review={r} t={t} locale={locale} />)}</ul>}
+          </section>
+        )}
+        </div>
         <aside className="grid content-start gap-8">
           <section className="grid justify-items-start gap-3">
             <a href={`tel:${salon.phone}`} className={buttonVariants({ variant: 'outline' })}><Phone aria-hidden /> {t('salon.call')}</a>

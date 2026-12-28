@@ -20,6 +20,12 @@ export type BarberShift = Tables['barber_shifts']['Row'];
 export type BookingMode = Enums['booking_mode'];
 export type BookingStatus = Enums['booking_status'];
 
+export type PaymentMethod = Enums['payment_method'];
+export type ReviewStatus = Enums['review_status'];
+export type ComplaintStatus = Enums['complaint_status'];
+export type SubscriptionPlan = Tables['subscription_plans']['Row'];
+export type PlatformSettings = Tables['platform_settings']['Row'];
+
 export type PlatformRole = Enums['platform_role'];
 export type SalonRole = Enums['salon_role'];
 export type SalonStatus = Enums['salon_status'];

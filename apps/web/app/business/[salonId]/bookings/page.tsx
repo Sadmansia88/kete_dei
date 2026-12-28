@@ -9,6 +9,8 @@ import { cn } from '@/lib/utils';
 import { getI18n } from '@/lib/i18n';
 import { listSalonDay } from '@/services/bookings';
 import { businessDate, getMySalon, listSalonServices } from '@/services/salons';
+import { paidPayment, paidText } from '@/components/paid-line';
+import { PayButton, VoidButton } from './payment';
 import { CallButton, PauseButton, StaffActions } from './actions';
 import { WalkInButton } from './walk-in';
 
@@ -76,7 +78,10 @@ export default async function SalonBookingsPage({ params, searchParams }: Props)
             {date === today && due?.slot && <p className="pt-3 text-sm font-semibold text-gold-ink">{t('desk.due', { time: formatTime(due.slot.starts_at, locale), name: due.customer_name })}</p>}
             {rows.length === 0 ? <p className="py-4 text-muted">{t('desk.empty')}</p> : (
               <ul>
-                {rows.map((b) => (
+                {rows.map((b) => {
+                  const paid = paidPayment(b.payments);
+                  const payable = desk && !paid && b.total_bdt > 0 && (b.status === 'in_service' || b.status === 'completed');
+                  return (
                   <li key={b.id} className={cn('grid gap-3 border-b border-line py-4 sm:grid-cols-[6.5rem_1fr_auto] sm:items-start', b === calledNow && 'bg-gold/15 px-3')}>
                     <p className="font-heading text-xl font-bold tabular-nums">
                       {b.ticket ? <><span className="sr-only">{t('bk.serial')} </span>#{formatNumber(b.ticket.serial_number, locale)}</> : b.slot && formatTime(b.slot.starts_at, locale)}
@@ -84,14 +89,19 @@ export default async function SalonBookingsPage({ params, searchParams }: Props)
                     <div className="grid min-w-0 gap-0.5">
                       <p className="font-semibold">{b.customer_name}{b.customer_phone && <> · <a className="font-normal underline tabular-nums" href={`tel:${b.customer_phone}`}>{formatBdPhone(b.customer_phone)}</a></>}</p>
                       <p className="text-sm text-muted">{b.source === 'walk_in' && <>{t('walk.source')} · </>}{b.items.map((i) => (i.service ? localName(i.service, locale) : i.service_name)).join(', ')} · {formatBdt(b.total_bdt, locale)}</p>
+                      {paid && <p className="text-sm font-semibold">{paidText(paid, t, locale)}{paid.note && <span className="font-normal text-muted"> · {paid.note}</span>}</p>}
+                      {desk && !paid && b.status === 'completed' && b.total_bdt > 0 && <p className="text-sm text-danger">{t('pay.due')}</p>}
                       {b.cancel_reason && <p className="text-sm text-muted">{t('bk.reason', { reason: b.cancel_reason })}</p>}
                     </div>
                     <div className="grid gap-2 sm:justify-items-end">
                       {b === calledNow ? <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-gold-ink"><Megaphone className="size-4" aria-hidden /> {t('bs.called')}</span> : <BookingBadge status={b.status} t={t} />}
                       <StaffActions id={b.id} name={b.customer_name} steps={staffSteps(b, desk, today)} />
+                      {payable && <PayButton bookingId={b.id} name={b.customer_name} amount={b.total_bdt} />}
+                      {paid && can(role, 'money.view') && (paid.method === 'cash' || paid.method === 'mobile') && <VoidButton paymentId={paid.id} name={b.customer_name} />}
                     </div>
                   </li>
-                ))}
+                  );
+                })}
               </ul>
             )}
           </section>

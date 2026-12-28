@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { formatDay, formatNumber, formatTime, isActiveBooking, localName } from '@ketedei/business-logic';
 import type { Translate } from '@ketedei/i18n';
 import type { Locale } from '@ketedei/types';
+import { paidPayment, paidText } from '@/components/paid-line';
 import { BookingBadge } from '@/components/booking-badge';
 import { buttonVariants } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
@@ -17,18 +18,22 @@ function List({ title, bookings, t, locale }: { title: string; bookings: Booking
     <section>
       <h2 className="border-b border-line pb-3 text-2xl">{title}</h2>
       <ul>
-        {bookings.map((b) => (
+        {bookings.map((b) => {
+          const paid = paidPayment(b.payments);
+          return (
           <li key={b.id} className="border-b border-line">
             <Link href={`/bookings/${b.id}`} className="group flex items-center gap-4 py-4">
               <span className="mr-auto grid min-w-0 gap-0.5">
                 <span className="font-heading text-lg font-bold group-hover:underline">{b.salon ? localName(b.salon, locale) : t('bk.serial')}</span>
                 <span className="text-sm">{formatDay(b.business_date, locale)} · {b.ticket ? t('bk.serial_no', { n: formatNumber(b.ticket.serial_number, locale) }) : b.slot && formatTime(b.slot.starts_at, locale)}</span>
                 <span className="text-sm text-muted">{b.items.map((i) => (i.service ? localName(i.service, locale) : i.service_name)).join(', ')} · {t('bk.for', { name: b.customer_name })}</span>
+                {paid && <span className="text-sm">{paidText(paid, t, locale)}</span>}
               </span>
               <BookingBadge status={b.status} t={t} />
             </Link>
           </li>
-        ))}
+          );
+        })}
       </ul>
     </section>
   );

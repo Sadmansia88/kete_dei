@@ -49,7 +49,7 @@ test('a page asked for before signing in still wins', async () => {
 test('the admin sees who signed in, when and on what; nobody else can', async () => {
   expect((await person.goto('/admin/users'))?.status()).toBe(404);
   await signIn(admin, 'admin@ketedei.test', 'KeteDei-dev-2026');
-  await admin.waitForURL('**/admin/salons');
+  await admin.waitForURL('**/admin');
   await admin.getByRole('link', { name: 'Users and sign-ins' }).click();
   await admin.getByLabel('Name, email or phone').fill(email);
   await admin.getByRole('button', { name: 'Search' }).click();

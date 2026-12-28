@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { can, describeDevice, formatBdt, formatClock, formatDuration, isOpenAt, normalizeBdPhone, remainingSetup, addDays, customerCanChange, formatDistance, openShift, staffSteps } from './index';
+import { can, changePercent, csvCell, describeDevice, niceCeiling, reportRange, formatBdt, formatClock, formatDuration, isOpenAt, normalizeBdPhone, remainingSetup, addDays, customerCanChange, formatDistance, openShift, staffSteps } from './index';
 
 describe('normalizeBdPhone', () => {
   it.each(['01711000001', '+8801711000001', '8801711000001', '01711-000 001', '০১৭১১০০০০০১', '1711000001', '008801711000001'])(
@@ -75,4 +75,15 @@ it('names a device plainly', () => {
   expect(describeDevice('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36 Edg/131.0.0.0')).toBe('Edge · Windows');
   expect(describeDevice(null)).toBeNull();
   expect(describeDevice('curl/8')).toBeNull();
+});
+
+it('works out report periods, changes and chart tops', () => {
+  expect(reportRange('30', '2026-12-28')).toEqual({ days: 30, from: '2026-11-29', to: '2026-12-28' });
+  expect(reportRange('1', '2026-12-28')).toMatchObject({ from: '2026-12-28' });
+  expect(reportRange('9999', '2026-12-28').days).toBe(7);
+  expect([changePercent(150, 100), changePercent(50, 100), changePercent(5, 0)]).toEqual([50, -50, null]);
+  expect([0, 3, 7, 260, 1200, 5000].map(niceCeiling)).toEqual([1, 3, 10, 500, 2000, 5000]);
+});
+it('writes CSV cells that cannot run as formulas', () => {
+  expect(['=1+1', '+88017', 'Shapla, Dhaka', 'a "b" c', null, 250].map(csvCell)).toEqual(["'=1+1", "'+88017", '"Shapla, Dhaka"', '"a ""b"" c"', '', '250']);
 });

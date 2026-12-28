@@ -6,6 +6,7 @@ const RULES = {
   'services.edit': ['owner', 'manager'],
   'barbers.edit': ['owner', 'manager'],
   'bookings.desk': ['owner', 'manager', 'receptionist'],
+  'money.view': ['owner', 'manager'],
   'team.edit': ['owner'],
   'verification.view': ['owner'],
 } as const satisfies Record<string, readonly SalonRole[]>;

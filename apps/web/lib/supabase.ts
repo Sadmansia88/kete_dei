@@ -32,7 +32,7 @@ const noSession = { auth: { persistSession: false, autoRefreshToken: false, dete
 export const bearerClient = (token: string) =>
   createClient<Database>(env.supabaseUrl, env.publishableKey, { ...noSession, global: { headers: { Authorization: `Bearer ${token}` } } });
 
-/** Bypasses Row Level Security. Used for rate limiting and nothing else. */
+/** Bypasses Row Level Security. Used for rate limiting and sending push alerts, nothing else. */
 export const serviceClient = () => createClient<Database>(env.supabaseUrl, env.secretKey, noSession);
 
 export const getUser = cache(async () => {

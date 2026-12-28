@@ -1,6 +1,6 @@
 # Database
 
-Nine migrations in `supabase/migrations`, run in order. 30 public tables, all with Row Level Security.
+Ten migrations in `supabase/migrations`, run in order. 32 public tables, all with Row Level Security.
 
 ## Rules the database itself enforces
 
@@ -40,13 +40,25 @@ A trigger on `auth.sessions` adds a row to `sign_ins` for every sign-in, on the 
 - **The clock.** `pg_cron` runs every minute for reminders and push delivery, and every half hour to close past days. Unfinished bookings become `unrecorded`; staff can still mark them finished or missed. Nothing is guessed.
 - **Changing hours.** Saving hours or shifts that would leave appointments outside working time raises `would_strand` until the person confirms.
 
+## Money, reviews and complaints
+
+- **Payments** are what staff say they received: `cash`, or `mobile` for bKash or Nagad sent to the salon's own number. `record_payment` allows one per booking, from the start of the service. A mistake is cancelled by a manager, not deleted. Staff cannot record a gateway payment; the check constraint still demands a reference and a verification time for those.
+- **Reports** count money on the day of the visit. `salon_report` and `admin_report` read the booking and payment rows each time, so there are no stored totals to go stale.
+- **Reviews** come from the customer of a completed booking, once per visit, within 60 days, never from the salon's own team. The writer is shown as "Tanvir A."; nobody can read who wrote a review or for which booking except the writer. Hidden reviews do not count in the rating.
+- **Complaints** go to the platform admin. The salon does not see them.
+- **Subscriptions.** The admin records fees collected outside the site. Paying early adds to the time left. A late salon is shown as late; nothing is hidden or blocked automatically.
+
 ## Who can read what
 
 | Data | Visitor | Customer | Barber | Receptionist | Manager | Owner | Admin |
 |---|---|---|---|---|---|---|---|
 | Verified salons, services, hours | yes | yes | yes | yes | yes | yes | yes |
 | Bookings | no | own | assigned to them | salon | salon | salon | all |
-| Payments | no | own | no | no | salon | salon | all |
+| Payments | no | own | no | salon | salon | salon | all |
+| Revenue and customer list | no | no | no | no | salon | salon | per salon |
+| Reviews | public ones | and own | public ones | public ones | public ones | public ones | all |
+| Complaints | no | own | no | no | no | no | all |
+| Subscription and fees | no | no | no | no | no | own salon | all |
 | Verification details | no | no | no | no | no | own salon | all |
 | Audit log | no | no | no | no | no | own salon | all |
 
@@ -85,6 +97,7 @@ erDiagram
   profiles ||--o{ salon_members : "profile_id"
   profiles ||--o{ salon_verifications : "reviewed_by"
   profiles ||--o{ sign_ins : "profile_id"
+  profiles ||--o{ subscription_payments : "recorded_by"
   queue_tickets ||--o{ queue_events : "ticket_id"
   queues ||--o{ queue_events : "queue_id"
   queues ||--o{ queue_tickets : "queue_id, salon_id"
@@ -95,15 +108,18 @@ erDiagram
   salons ||--o{ favorites : "salon_id"
   salons ||--o{ notifications : "salon_id"
   salons ||--o{ queue_events : "salon_id"
+  salons ||--o{ reviews : "salon_id"
   salons ||--o{ salon_closures : "salon_id"
   salons ||--o{ salon_invitations : "salon_id"
   salons ||--o{ salon_members : "salon_id"
   salons ||--o{ salon_subscriptions : "salon_id"
   salons ||--o| salon_verifications : "salon_id"
   salons ||--o{ services : "salon_id"
+  salons ||--o{ subscription_payments : "salon_id"
   services ||--o{ barber_services : "salon_id, service_id"
   services ||--o{ booking_items : "salon_id, service_id"
   subscription_plans ||--o{ salon_subscriptions : "plan_id"
+  subscription_plans ||--o{ subscription_payments : "plan_id"
   appointment_slots {
     uuid id PK
     uuid salon_id FK
@@ -242,6 +258,16 @@ erDiagram
     timestamptz verified_at
     uuid recorded_by FK
     timestamptz created_at
+    timestamptz updated_at
+    text note
+  }
+  platform_settings {
+    boolean id PK
+    boolean registrations_open
+    text support_phone
+    text support_email
+    text notice
+    text notice_bn
     timestamptz updated_at
   }
   profiles {
@@ -386,6 +412,18 @@ erDiagram
     uuid profile_id FK
     timestamptz signed_in_at
     text user_agent
+  }
+  subscription_payments {
+    uuid id PK
+    uuid salon_id FK
+    uuid plan_id FK
+    smallint months
+    numeric amount_bdt
+    text note
+    timestamptz paid_until
+    uuid recorded_by FK
+    uuid idempotency_key
+    timestamptz created_at
   }
   subscription_plans {
     uuid id PK

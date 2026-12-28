@@ -660,6 +660,7 @@ export type Database = {
           gateway_ref: string | null
           id: string
           method: Database["public"]["Enums"]["payment_method"]
+          note: string | null
           recorded_by: string | null
           salon_id: string
           status: Database["public"]["Enums"]["payment_status"]
@@ -675,6 +676,7 @@ export type Database = {
           gateway_ref?: string | null
           id?: string
           method: Database["public"]["Enums"]["payment_method"]
+          note?: string | null
           recorded_by?: string | null
           salon_id: string
           status?: Database["public"]["Enums"]["payment_status"]
@@ -689,6 +691,7 @@ export type Database = {
           gateway_ref?: string | null
           id?: string
           method?: Database["public"]["Enums"]["payment_method"]
+          note?: string | null
           recorded_by?: string | null
           salon_id?: string
           status?: Database["public"]["Enums"]["payment_status"]
@@ -711,6 +714,37 @@ export type Database = {
             referencedColumns: ["salon_id", "id"]
           },
         ]
+      }
+      platform_settings: {
+        Row: {
+          id: boolean
+          notice: string | null
+          notice_bn: string | null
+          registrations_open: boolean
+          support_email: string | null
+          support_phone: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: boolean
+          notice?: string | null
+          notice_bn?: string | null
+          registrations_open?: boolean
+          support_email?: string | null
+          support_phone?: string | null
+          updated_at?: string
+        }
+        Update: {
+          id?: boolean
+          notice?: string | null
+          notice_bn?: string | null
+          registrations_open?: boolean
+          support_email?: string | null
+          support_phone?: string | null
+          updated_at?: string
+        }
+        Relationships: []
       }
       profiles: {
         Row: {
@@ -1001,6 +1035,20 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "bookings"
             referencedColumns: ["salon_id", "id"]
+          },
+          {
+            foreignKeyName: "reviews_salon_id_fkey"
+            columns: ["salon_id"]
+            isOneToOne: false
+            referencedRelation: "salon_cards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reviews_salon_id_fkey"
+            columns: ["salon_id"]
+            isOneToOne: false
+            referencedRelation: "salons"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -1413,6 +1461,75 @@ export type Database = {
           },
         ]
       }
+      subscription_payments: {
+        Row: {
+          amount_bdt: number
+          created_at: string
+          id: string
+          idempotency_key: string
+          months: number
+          note: string | null
+          paid_until: string
+          plan_id: string
+          recorded_by: string | null
+          salon_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount_bdt: number
+          created_at?: string
+          id?: string
+          idempotency_key: string
+          months: number
+          note?: string | null
+          paid_until: string
+          plan_id: string
+          recorded_by?: string | null
+          salon_id: string
+        }
+        Update: {
+          amount_bdt?: number
+          created_at?: string
+          id?: string
+          idempotency_key?: string
+          months?: number
+          note?: string | null
+          paid_until?: string
+          plan_id?: string
+          recorded_by?: string | null
+          salon_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "subscription_payments_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: false
+            referencedRelation: "subscription_plans"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "subscription_payments_recorded_by_fkey"
+            columns: ["recorded_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "subscription_payments_salon_id_fkey"
+            columns: ["salon_id"]
+            isOneToOne: false
+            referencedRelation: "salon_cards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "subscription_payments_salon_id_fkey"
+            columns: ["salon_id"]
+            isOneToOne: false
+            referencedRelation: "salons"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       subscription_plans: {
         Row: {
           code: string
@@ -1457,6 +1574,8 @@ export type Database = {
           min_price: number | null
           name: string | null
           name_bn: string | null
+          rating: number | null
+          review_count: number | null
           slug: string | null
         }
         ComputedFields: never
@@ -1499,6 +1618,66 @@ export type Database = {
           sign_in_count: number
         }[]
       }
+      admin_audit: {
+        Args: { p_entity?: string; p_offset?: number }
+        Returns: {
+          action: string
+          actor: string
+          changes: Json
+          created_at: string
+          entity: string
+          id: number
+          salon_name: string
+          salon_name_bn: string
+        }[]
+      }
+      admin_bookings: {
+        Args: {
+          p_offset?: number
+          p_query?: string
+          p_status?: Database["public"]["Enums"]["booking_status"]
+        }
+        Returns: {
+          barber: string
+          business_date: string
+          created_at: string
+          customer_name: string
+          customer_phone: string
+          id: string
+          mode: Database["public"]["Enums"]["booking_mode"]
+          salon_name: string
+          salon_name_bn: string
+          salon_slug: string
+          serial: number
+          source: Database["public"]["Enums"]["booking_source"]
+          starts_at: string
+          status: Database["public"]["Enums"]["booking_status"]
+          taken: number
+          total: number
+        }[]
+      }
+      admin_report: { Args: { p_from: string; p_to: string }; Returns: Json }
+      admin_salon_report: {
+        Args: { p_from: string; p_to: string }
+        Returns: {
+          area: string
+          bookings: number
+          cancelled: number
+          completed: number
+          fees: number
+          name: string
+          name_bn: string
+          no_shows: number
+          paid_until: string
+          plan: string
+          rating: number
+          review_count: number
+          salon_id: string
+          slug: string
+          status: Database["public"]["Enums"]["salon_status"]
+          taken: number
+        }[]
+      }
       admin_sign_ins: {
         Args: { p_offset?: number; p_query?: string }
         Returns: {
@@ -1517,6 +1696,7 @@ export type Database = {
         Args: { p_booking_id: string; p_reason?: string }
         Returns: undefined
       }
+      cancel_subscription: { Args: { p_salon_id: string }; Returns: undefined }
       claim_pushes: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -1583,6 +1763,13 @@ export type Database = {
           status: Database["public"]["Enums"]["ticket_status"]
         }[]
       }
+      moderate_review: {
+        Args: {
+          p_review_id: string
+          p_status: Database["public"]["Enums"]["review_status"]
+        }
+        Returns: undefined
+      }
       my_invitations: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -1598,6 +1785,26 @@ export type Database = {
           private_key: string
           public_key: string
         }[]
+      }
+      record_payment: {
+        Args: {
+          p_amount: number
+          p_booking_id: string
+          p_method: Database["public"]["Enums"]["payment_method"]
+          p_note?: string
+        }
+        Returns: string
+      }
+      record_subscription_payment: {
+        Args: {
+          p_amount: number
+          p_key: string
+          p_months: number
+          p_note?: string
+          p_plan_id: string
+          p_salon_id: string
+        }
+        Returns: string
       }
       register_salon: {
         Args: {
@@ -1706,6 +1913,23 @@ export type Database = {
         }
       }
       salon_business_date: { Args: { p_salon_id: string }; Returns: string }
+      salon_customers: {
+        Args: { p_offset?: number; p_query?: string; p_salon_id: string }
+        Returns: {
+          key: string
+          last_visit: string
+          name: string
+          no_shows: number
+          phone: string
+          registered: boolean
+          spent: number
+          visits: number
+        }[]
+      }
+      salon_report: {
+        Args: { p_from: string; p_salon_id: string; p_to: string }
+        Returns: Json
+      }
       salons_by_id: {
         Args: { p_ids: string[] }
         Returns: Database["public"]["CompositeTypes"]["salon_card"][]
@@ -1728,6 +1952,25 @@ export type Database = {
           p_shifts: Json
         }
         Returns: string
+      }
+      save_plan: {
+        Args: {
+          p_id: string
+          p_is_active: boolean
+          p_name: string
+          p_price: number
+        }
+        Returns: string
+      }
+      save_platform_settings: {
+        Args: {
+          p_notice: string
+          p_notice_bn: string
+          p_registrations_open: boolean
+          p_support_email: string
+          p_support_phone: string
+        }
+        Returns: undefined
       }
       save_push_subscription: {
         Args: { p_auth: string; p_endpoint: string; p_p256dh: string }
@@ -1766,6 +2009,23 @@ export type Database = {
         Args: { p_barber_id: string; p_paused: boolean }
         Returns: undefined
       }
+      submit_complaint: {
+        Args: { p_body: string; p_booking_id: string }
+        Returns: string
+      }
+      submit_review: {
+        Args: { p_booking_id: string; p_comment?: string; p_rating: number }
+        Returns: string
+      }
+      update_complaint: {
+        Args: {
+          p_complaint_id: string
+          p_resolution?: string
+          p_status: Database["public"]["Enums"]["complaint_status"]
+        }
+        Returns: undefined
+      }
+      void_payment: { Args: { p_payment_id: string }; Returns: undefined }
     }
     Enums: {
       app_locale: "en" | "bn"
@@ -1780,7 +2040,7 @@ export type Database = {
         | "no_show"
         | "unrecorded"
       complaint_status: "open" | "in_progress" | "resolved" | "dismissed"
-      payment_method: "cash" | "bkash" | "nagad" | "sslcommerz"
+      payment_method: "cash" | "bkash" | "nagad" | "sslcommerz" | "mobile"
       payment_status: "pending" | "paid" | "failed" | "refunded" | "cancelled"
       platform_role: "customer" | "super_admin"
       queue_status: "open" | "paused" | "closed"
@@ -1812,6 +2072,8 @@ export type Database = {
         min_price: number | null
         is_open: boolean | null
         distance_km: number | null
+        rating: number | null
+        review_count: number | null
       }
     }
   }
@@ -1950,7 +2212,7 @@ export const Constants = {
         "unrecorded",
       ],
       complaint_status: ["open", "in_progress", "resolved", "dismissed"],
-      payment_method: ["cash", "bkash", "nagad", "sslcommerz"],
+      payment_method: ["cash", "bkash", "nagad", "sslcommerz", "mobile"],
       payment_status: ["pending", "paid", "failed", "refunded", "cancelled"],
       platform_role: ["customer", "super_admin"],
       queue_status: ["open", "paused", "closed"],

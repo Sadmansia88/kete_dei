@@ -17,7 +17,7 @@ export async function SiteHeader() {
         <>
  <Link href="/bookings" className={link}>{t('nav.bookings')}</Link>
           <Link href="/account" className={link}>{t('nav.account')}</Link>
-          {profile.platform_role === 'super_admin' && <Link href="/admin/salons" className={link}>{t('nav.admin')}</Link>}
+          {profile.platform_role === 'super_admin' && <Link href="/admin" className={link}>{t('nav.admin')}</Link>}
           <SignOutButton />
         </>
       ) : (

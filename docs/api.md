@@ -46,6 +46,12 @@ Success: `{ "ok": true, "data": … }`. Failure: `{ "ok": false, "error": { "cod
 | PUT, PATCH, DELETE /salons/:id/services/:id | owner, manager | Edits, shows or hides, archives |
 | POST, DELETE /salons/:id/invitations | owner | Invites staff, withdraws an invitation (`/:id`) |
 | PATCH, DELETE /salons/:id/members/:id | owner | Changes a role, removes a person |
+| POST /bookings/:id/payment; POST /payments/:id/void | desk; owner, manager | Records money received by hand; cancels a wrong record |
+| PUT /bookings/:id/review; POST /bookings/:id/complaint | the customer | Reviews a finished visit; reports a problem to the platform |
+| PATCH /admin/reviews/:id; PATCH /admin/complaints/:id | super admin | Hides or shows a review; answers a complaint |
+| POST /admin/plans, PATCH /admin/plans/:id | super admin | Subscription plans |
+| POST /admin/subscriptions, DELETE /admin/subscriptions/:salonId | super admin | Records a fee (send a new `key` per fee); ends a subscription |
+| PUT /admin/settings | super admin | Support contact, site notice, new salon registration |
 | POST /admin/salons/:id/review | super admin | `approved`, `rejected` or `suspended`; the last two need a reason |
 
 Limits: sign-in 30 per IP and 10 per email in 15 minutes; sign-up 10 per IP per hour; bookings 20 per hour per user; other writes 60 per minute per user.

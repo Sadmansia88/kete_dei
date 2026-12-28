@@ -2,26 +2,31 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { CalendarDays, Clock, LayoutDashboard, Scissors, Store, UserRound, Users } from 'lucide-react';
+import { Banknote, CalendarDays, Clock, LayoutDashboard, Scissors, Star, Store, UserRound, Users, Contact, type LucideIcon } from 'lucide-react';
+import type { MessageKey } from '@ketedei/i18n';
 import { useI18n } from '@/components/i18n-provider';
 import { cn } from '@/lib/utils';
 
-const TABS = [
+const TABS: readonly [string, MessageKey, LucideIcon, boolean?][] = [
   ['', 'biz.tab.overview', LayoutDashboard],
   ['/bookings', 'biz.tab.bookings', CalendarDays],
+  ['/revenue', 'biz.tab.revenue', Banknote, true],
+  ['/customers', 'biz.tab.customers', Contact, true],
+  ['/reviews', 'biz.tab.reviews', Star],
   ['/services', 'biz.tab.services', Scissors],
   ['/barbers', 'biz.tab.barbers', UserRound],
   ['/hours', 'biz.tab.hours', Clock],
   ['/profile', 'biz.tab.profile', Store],
   ['/team', 'biz.tab.team', Users],
-] as const;
+];
 
-export function BusinessNav({ salonId }: { salonId: string }) {
+export function BusinessNav({ salonId, money }: { salonId: string; money: boolean }) {
   const { t } = useI18n();
   const pathname = usePathname();
   return (
     <nav aria-label={t('nav.business')} className="-mx-4 flex gap-1 overflow-x-auto px-4 pb-1 lg:mx-0 lg:grid lg:px-0">
-      {TABS.map(([path, label, Icon]) => {
+      {TABS.map(([path, label, Icon, managers]) => {
+        if (managers && !money) return null;
         const href = `/business/${salonId}${path}`;
         const current = pathname === href;
         return (
