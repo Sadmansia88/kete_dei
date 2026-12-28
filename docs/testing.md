@@ -21,7 +21,7 @@ For browser tests, install Chromium once with `pnpm --filter @ketedei/web exec p
 
 ## Results, 28 December 2026
 
-30 unit, 54 database and 19 browser tests passed. They ran against PostgreSQL 16 with Supabase Auth 2.180 and PostgREST 13 started individually, because Docker images were not reachable. Photo uploads were tested against a small stand-in for Supabase Storage that applies the same database policies.
+30 unit, 54 database and 20 browser tests passed. They ran against PostgreSQL 16 with Supabase Auth 2.180 and PostgREST 13 started individually, because Docker images were not reachable. Photo uploads were tested against a small stand-in for Supabase Storage that applies the same database policies.
 
 The mobile app type-checks. It has not been opened on a phone or simulator, and has no booking screens yet.
 

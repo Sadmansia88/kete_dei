@@ -215,6 +215,16 @@ test('manual confirmation, holidays that protect bookings, and a reason the cust
   await expect(owner.getByRole('button', { name: /Remove holiday/ })).toBeVisible();
 });
 
+test('the menu stays in view while the page scrolls', async () => {
+  await owner.setViewportSize({ width: 1280, height: 600 });
+  await owner.goto(`${biz}/hours`);
+  await owner.mouse.move(800, 400);
+  await owner.mouse.wheel(0, 2000);
+  await expect.poll(() => owner.evaluate(() => window.scrollY)).toBeGreaterThan(200);
+  await expect(owner.getByRole('link', { name: 'Overview' })).toBeInViewport();
+  await expect(owner.getByRole('link', { name: 'Kete Dei' })).toBeInViewport();
+});
+
 test('favourites', async () => {
   await customer.goto(`/salons/${slug}`);
   await customer.getByRole('button', { name: 'Save salon' }).click();

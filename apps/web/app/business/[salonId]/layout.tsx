@@ -10,7 +10,7 @@ export default async function BusinessLayout({ children, params }: { children: R
   const [{ t, locale }, { salon }] = await Promise.all([getI18n(), getMySalon((await params).salonId)]);
   return (
     <div className="grid gap-8 py-8 lg:grid-cols-[13rem_1fr] lg:gap-12">
-      <aside className="grid content-start gap-4 min-w-0">
+      <aside className="grid min-w-0 content-start gap-4 lg:sticky lg:top-24 lg:max-h-[calc(100dvh-7rem)] lg:self-start lg:overflow-y-auto">
         <div className="grid justify-items-start gap-1.5">
           <p className="font-heading text-xl leading-tight font-bold">{localName(salon, locale)}</p>
           <StatusBadge status={salon.status} t={t} />

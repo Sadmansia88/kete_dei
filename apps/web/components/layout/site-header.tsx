@@ -27,7 +27,7 @@ export async function SiteHeader() {
     </>
   );
   return (
-    <header className="border-b border-line">
+    <header className="sticky top-0 z-20 border-b border-line bg-bg">
       <div className="mx-auto flex h-16 max-w-6xl items-center gap-2 px-4 sm:px-6">
         <Link href="/" className="mr-auto whitespace-nowrap font-heading text-xl font-extrabold tracking-tight">{t('brand')}</Link>
         <nav aria-label={t('nav.menu')} className="hidden items-center gap-1 md:flex">{items}</nav>
