@@ -1383,6 +1383,36 @@ export type Database = {
           },
         ]
       }
+      sign_ins: {
+        Row: {
+          id: number
+          profile_id: string
+          signed_in_at: string
+          user_agent: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          id?: never
+          profile_id: string
+          signed_in_at?: string
+          user_agent?: string | null
+        }
+        Update: {
+          id?: never
+          profile_id?: string
+          signed_in_at?: string
+          user_agent?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sign_ins_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       subscription_plans: {
         Row: {
           code: string
@@ -1453,6 +1483,34 @@ export type Database = {
           p_service_ids: string[]
         }
         Returns: string
+      }
+      admin_accounts: {
+        Args: { p_offset?: number; p_query?: string }
+        Returns: {
+          confirmed: boolean
+          email: string
+          full_name: string
+          id: string
+          joined_at: string
+          last_sign_in_at: string
+          phone: string
+          platform_role: Database["public"]["Enums"]["platform_role"]
+          salons: Json
+          sign_in_count: number
+        }[]
+      }
+      admin_sign_ins: {
+        Args: { p_offset?: number; p_query?: string }
+        Returns: {
+          email: string
+          full_name: string
+          id: number
+          phone: string
+          platform_role: Database["public"]["Enums"]["platform_role"]
+          salons: Json
+          signed_in_at: string
+          user_agent: string
+        }[]
       }
       call_next: { Args: { p_barber_id: string }; Returns: string }
       cancel_booking: {

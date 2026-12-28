@@ -1,6 +1,6 @@
 # Database
 
-Eight migrations in `supabase/migrations`, run in order. 29 public tables, all with Row Level Security.
+Nine migrations in `supabase/migrations`, run in order. 30 public tables, all with Row Level Security.
 
 ## Rules the database itself enforces
 
@@ -26,6 +26,10 @@ Eight migrations in `supabase/migrations`, run in order. 29 public tables, all w
 - **Appointments.** Free times are calculated from salon hours, holidays, shifts, breaks, days off, existing appointments and, for today, the live queue. The exclusion constraint is the last guard.
 - **Waiting time.** `private.queue_plan` walks the barber's day: the time left on the current customer, then each waiting customer in order, stepping over breaks and reserved appointments that do not leave enough room. If a service overruns, it assumes five more minutes.
 - **Defaults.** A barber with no saved services does all of them. A barber with no saved shifts works whenever the salon is open.
+
+## Sign-in history
+
+A trigger on `auth.sessions` adds a row to `sign_ins` for every sign-in, on the website and in the app: who, when, and the browser's description of itself. No IP address and no password is stored. If recording fails, the sign-in still succeeds. Nobody can read the table directly; `admin_sign_ins` and `admin_accounts` answer super admins only. Rows are kept until the account is deleted. The sign-in and sign-up pages tell people that this is recorded.
 
 ## The live queue
 
@@ -80,6 +84,7 @@ erDiagram
   profiles ||--o{ salon_invitations : "invited_by"
   profiles ||--o{ salon_members : "profile_id"
   profiles ||--o{ salon_verifications : "reviewed_by"
+  profiles ||--o{ sign_ins : "profile_id"
   queue_tickets ||--o{ queue_events : "ticket_id"
   queues ||--o{ queue_events : "queue_id"
   queues ||--o{ queue_tickets : "queue_id, salon_id"
@@ -375,6 +380,12 @@ erDiagram
     timestamptz archived_at
     timestamptz created_at
     timestamptz updated_at
+  }
+  sign_ins {
+    bigint id PK
+    uuid profile_id FK
+    timestamptz signed_in_at
+    text user_agent
   }
   subscription_plans {
     uuid id PK

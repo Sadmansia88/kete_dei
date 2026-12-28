@@ -22,7 +22,7 @@ export async function SiteHeader() {
         </>
       ) : (
         <>
-          <Link href="/business/new" className={link}>{t('nav.business')}</Link>
+          <Link href="/login?as=salon" className={link}>{t('nav.business')}</Link>
           <Link href="/login" className={link}>{t('nav.signin')}</Link>
         </>
       )}

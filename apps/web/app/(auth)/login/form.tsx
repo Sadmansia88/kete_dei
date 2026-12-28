@@ -6,7 +6,7 @@ import { TextField } from '@/components/ui/field';
 import { useI18n } from '@/components/i18n-provider';
 import { formValues, useSubmit } from '@/hooks/use-submit';
 
-export function LoginForm({ next }: { next: string }) {
+export function LoginForm({ next, registerHref }: { next: string; registerHref: string }) {
   const { t } = useI18n();
   const { submit, pending, errors } = useSubmit();
   return (
@@ -17,8 +17,9 @@ export function LoginForm({ next }: { next: string }) {
       <Button type="submit" pending={pending}>{t('auth.signin.title')}</Button>
       <p className="flex flex-wrap justify-between gap-2 text-sm">
         <Link className="underline" href="/forgot-password">{t('auth.forgot')}</Link>
-        <span>{t('auth.signin.alt')} <Link className="font-semibold underline" href={`/register?next=${encodeURIComponent(next)}`}>{t('nav.signup')}</Link></span>
+        <span>{t('auth.signin.alt')} <Link className="font-semibold underline" href={registerHref}>{t('nav.signup')}</Link></span>
       </p>
+      <p className="text-sm text-muted">{t('auth.recorded')}</p>
     </form>
   );
 }

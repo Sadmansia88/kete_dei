@@ -33,7 +33,6 @@ test.beforeAll(async ({ browser }) => {
   await db.query(`insert into services (salon_id, name, price_bdt, duration_minutes) values ($1, 'Haircut', 250, 30)`, [salonId]);
   await db.query(`insert into barbers (salon_id, display_name) values ($1, 'Sohel')`, [salonId]);
 });
-test.afterAll(() => db.end());
 
 test('a new booking appears on the salon screen by itself', async () => {
   await owner.goto(`${biz}/bookings`);

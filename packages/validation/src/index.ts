@@ -22,7 +22,7 @@ const numeric = (v: unknown) => (typeof v === 'string' ? (v.trim() === '' ? unde
 export const uuid = z.uuid();
 
 export const locale = z.enum(['en', 'bn']);
-export const signUpSchema = z.object({ full_name: text(2, 80), email, phone, password, locale: locale.default('en') });
+export const signUpSchema = z.object({ full_name: text(2, 80), email, phone, password, locale: locale.default('en'), as: z.enum(['customer', 'salon']).optional() });
 export const signInSchema = z.object({ email, password: z.string({ error: 'required' }).min(1, 'required').max(72, 'too_long') });
 export const forgotPasswordSchema = z.object({ email });
 export const updatePasswordSchema = z.object({ password });

@@ -32,7 +32,7 @@ export async function register(page: Page, name: string, email: string, phone: s
   await page.getByRole('button', { name: 'Create account' }).click();
   await expect(page.getByRole('heading', { name: 'Check your email' })).toBeVisible();
   await page.goto(await emailLink(email, 'type=email'));
-  await expect(page.getByRole('heading', { name: 'Your account' })).toBeVisible();
+  await page.waitForURL(/\/(salons|account|business\/new)$/);
 }
 export async function signIn(page: Page, email: string, password: string) {
   await page.goto('/login');

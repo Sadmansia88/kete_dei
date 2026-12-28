@@ -26,6 +26,8 @@ flowchart TD
 
 `profiles.platform_role` is `customer` or `super_admin`. Salon roles are rows in `salon_members`, so one person can own a salon, work at another and book at a third.
 
+There is one sign-in page. Its Customer and Salon options only set where a person without a salon goes next; they grant nothing. `/start` then sends each person to their own place: admins to `/admin/salons`, salon people to their salon, customers to `/salons`.
+
 There is no screen for creating a super admin. Set the first one in the Supabase SQL editor:
 
 ```sql

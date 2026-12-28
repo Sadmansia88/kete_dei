@@ -11,7 +11,7 @@ export default function UpdatePasswordPage() {
   return (
     <form method="post" noValidate className="grid gap-5" onSubmit={(e) =>
       submit({ method: 'POST', path: '/auth/update-password', body: formValues(e), success: t('auth.update.done'),
-        onSuccess: () => window.location.assign('/account') })}>
+        onSuccess: () => window.location.assign('/start') })}>
       <h1 className="text-4xl">{t('auth.update.title')}</h1>
       <TextField label={t('f.password')} name="password" type="password" autoComplete="new-password" hint={t('f.password.hint')} error={errors.password} />
       <Button type="submit" pending={pending}>{t('auth.update.submit')}</Button>

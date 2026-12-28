@@ -94,7 +94,7 @@ test('opening hours save together and refuse nonsense', async () => {
 
 test('the admin rejects with a reason, the owner resends, the admin approves', async () => {
   await signIn(admin, 'admin@ketedei.test', 'KeteDei-dev-2026');
-  await admin.waitForURL('**/account');
+  await admin.waitForURL('**/admin/salons');
   const review = () => admin.getByRole('article').filter({ hasText: salonName });
   await admin.goto('/admin/salons');
   await review().getByRole('button', { name: 'Reject' }).click();
@@ -156,7 +156,7 @@ test('the API refuses what it should', async ({ request }) => {
   expect(invalid.status()).toBe(422);
   expect(await invalid.json()).toMatchObject({ ok: false, error: { code: 'invalid_input', fields: { name: 'too_short', price_bdt: 'number' } } });
   expect((await staff.goto('/admin/salons'))?.status()).toBe(404);
-  expect((await staff.goto('/login?next=//evil.example'))?.url()).toBe('http://localhost:3000/account');
+  expect((await staff.goto('/login?next=//evil.example'))?.url()).toBe('http://localhost:3000/salons');
 });
 
 test('password reset works once, and repeated wrong passwords are slowed down', async () => {
@@ -171,7 +171,7 @@ test('password reset works once, and repeated wrong passwords are slowed down', 
   await page.goto(link);
   await page.getByLabel('Password').fill('another-password-2');
   await page.getByRole('button', { name: 'Save new password' }).click();
-  await page.waitForURL('**/account');
+  await page.waitForURL('**/salons');
   await page.context().clearCookies();
   await page.goto(link);
   await expect(page.getByText('That link has expired or was already used.')).toBeVisible();

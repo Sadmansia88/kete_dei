@@ -1,5 +1,5 @@
 import 'server-only';
-import { cookies } from 'next/headers';
+import { cookies, headers } from 'next/headers';
 import { cache } from 'react';
 import { createServerClient } from '@supabase/ssr';
 import { createClient } from '@supabase/supabase-js';
@@ -9,9 +9,11 @@ import { sessionCookie } from './site-url';
 
 /** Acts as the signed-in user, so Row Level Security applies to every query. */
 export async function userClient() {
-  const store = await cookies();
+  const [store, incoming] = await Promise.all([cookies(), headers()]);
   return createServerClient<Database>(env.supabaseUrl, env.publishableKey, {
     cookieOptions: sessionCookie(),
+    // The sign-in history should name the visitor's browser, not this server.
+    global: { headers: { 'User-Agent': incoming.get('user-agent') ?? 'node' } },
     cookies: {
       getAll: () => store.getAll(),
       setAll: (items) => {

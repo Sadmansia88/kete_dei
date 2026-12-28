@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { can, formatBdt, formatClock, formatDuration, isOpenAt, normalizeBdPhone, remainingSetup, addDays, customerCanChange, formatDistance, openShift, staffSteps } from './index';
+import { can, describeDevice, formatBdt, formatClock, formatDuration, isOpenAt, normalizeBdPhone, remainingSetup, addDays, customerCanChange, formatDistance, openShift, staffSteps } from './index';
 
 describe('normalizeBdPhone', () => {
   it.each(['01711000001', '+8801711000001', '8801711000001', '01711-000 001', '০১৭১১০০০০০১', '1711000001', '008801711000001'])(
@@ -67,4 +67,12 @@ it('booking steps and dates', () => {
   expect(addDays('2026-12-31', 1)).toBe('2027-01-01');
   expect(formatDistance(0.42, 'en')).toBe('400 m');
   expect(formatDistance(12.34, 'bn')).toBe('১২.৩ কিমি');
+});
+
+it('names a device plainly', () => {
+  expect(describeDevice('Mozilla/5.0 (Linux; Android 14; SM-A155F) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36')).toBe('Chrome · Android');
+  expect(describeDevice('Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1')).toBe('Safari · iPhone');
+  expect(describeDevice('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36 Edg/131.0.0.0')).toBe('Edge · Windows');
+  expect(describeDevice(null)).toBeNull();
+  expect(describeDevice('curl/8')).toBeNull();
 });
