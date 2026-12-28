@@ -1,16 +1,25 @@
 import 'server-only';
-import { NextResponse, type NextRequest } from 'next/server';
+import { after, NextResponse, type NextRequest } from 'next/server';
 import type { SupabaseClient, User } from '@supabase/supabase-js';
 import type { ZodType } from 'zod';
 import type { Database } from '@ketedei/types';
 import { fieldErrors, uuid } from '@ketedei/validation';
 import { bearerClient, serviceClient, userClient } from '../supabase';
+import { deliverPushes } from '../push';
 import { ApiFailure, toFailure } from './errors';
 
 type Db = SupabaseClient<Database>;
 type Limit = { name: string; max: number; seconds: number };
 type Context<B> = { req: NextRequest; db: Db; user: User | null; body: B; params: Record<string, string>; ip: string };
-type Options<B> = { auth?: boolean; body?: ZodType<B>; limit?: Limit };
+type Options<B> = {
+  auth?: boolean;
+  body?: ZodType<B>;
+  limit?: Limit;
+  /** Send push alerts once the answer has gone out. */
+  notifies?: boolean;
+  /** Called by a server, which sends no Origin. Only for endpoints that use no session. */
+  machine?: boolean;
+};
 
 const WRITE_LIMIT: Limit = { name: 'write', max: 60, seconds: 60 };
 
@@ -37,7 +46,7 @@ export function route<T, B = undefined>(options: Options<B>, handler: (ctx: Cont
     try {
       const token = /^Bearer (.+)$/.exec(req.headers.get('authorization') ?? '')?.[1];
       const writing = req.method !== 'GET';
-      if (writing && !token) assertSameOrigin(req);
+      if (writing && !token && !options.machine) assertSameOrigin(req);
 
       const db: Db = token ? bearerClient(token) : await userClient();
       if (options.auth !== false) {
@@ -58,6 +67,7 @@ export function route<T, B = undefined>(options: Options<B>, handler: (ctx: Cont
         body = parsed.data;
       }
       const data = await handler({ req, db, user, body, params: path, ip });
+      if (options.notifies) after(deliverPushes);
       return NextResponse.json({ ok: true, data: data ?? null });
     } catch (error) {
       const failure = toFailure(error);

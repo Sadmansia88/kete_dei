@@ -2,6 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { Languages, LogOut, SunMoon } from 'lucide-react';
+import { stopPush } from '@/components/live/push-control';
 import { Button } from '@/components/ui/button';
 import { useI18n } from '@/components/i18n-provider';
 import { useSubmit } from '@/hooks/use-submit';
@@ -35,7 +36,7 @@ export function SignOutButton() {
   const { submit, pending } = useSubmit();
   return (
     <Button variant="ghost" size="sm" pending={pending}
-      onClick={() => submit({ method: 'POST', path: '/auth/sign-out', onSuccess: () => window.location.assign('/') })}>
+      onClick={async () => { await stopPush().catch(() => undefined); await submit({ method: 'POST', path: '/auth/sign-out', onSuccess: () => window.location.assign('/') }); }}>
       {!pending && <LogOut aria-hidden />} {t('nav.signout')}
     </Button>
   );

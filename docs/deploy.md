@@ -24,6 +24,15 @@ Import the GitHub repository, set **Root Directory** to `apps/web`, and add:
 | `SUPABASE_SECRET_KEY` | Secret key, marked Sensitive |
 | `SITE_URL` | Only for a custom domain; otherwise Vercel's production address is used |
 
-## 3. First admin
+## 3. The site's address, for reminders
+
+Run once in the SQL editor, so the database's clock knows where to deliver push alerts:
+
+```sql
+insert into private.settings values ('site_url', 'https://kete-dei.vercel.app')
+on conflict (key) do update set value = excluded.value;
+```
+
+## 4. First admin
 
 Register on the live site, confirm the email, then run the SQL in [Architecture](architecture.md#sessions-and-roles).

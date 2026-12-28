@@ -1,1 +1,1 @@
-Edge Functions start here in Phase 3 (reminders, push, SMS) and Phase 4 (payment callbacks). Phase 1 needs none.
+Edge Functions start here in Phase 4 (payment callbacks). Reminders and push alerts run from the database's clock and the web server, so they need none.

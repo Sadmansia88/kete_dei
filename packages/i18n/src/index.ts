@@ -10,6 +10,8 @@ const messages: Record<Locale, Record<MessageKey, string>> = { en, bn };
 export const createTranslator = (locale: Locale): Translate => (key, vars) =>
   messages[locale][key].replace(/\{(\w+)\}/g, (whole, name: string) => (vars && name in vars ? String(vars[name]) : whole));
 
+export * from './notices';
+
 const isKey = (key: string): key is MessageKey => key in en;
 
 /** Error codes come from the server at runtime, so unknown ones fall back to a general message. */

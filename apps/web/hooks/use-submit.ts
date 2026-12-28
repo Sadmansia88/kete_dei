@@ -15,7 +15,8 @@ type Request<T> = {
   body?: unknown;
   success?: string;
   onSuccess?: (data: T) => void;
-  onError?: (code: string) => void;
+  /** Return true when the screen shows the problem itself, to skip the message. */
+  onError?: (code: string) => boolean | void;
 };
 
 /** Sends one request at a time, keeps the server's field errors, and refreshes the page's data on success. */
@@ -33,8 +34,7 @@ export function useSubmit<T = unknown>() {
     setPending(false);
     if (!result.ok) {
       setErrors(result.error.fields ?? {});
-      toast.error(errorText(t, result.error.code));
-      onError?.(result.error.code);
+      if (!onError?.(result.error.code)) toast.error(errorText(t, result.error.code));
       return;
     }
     if (success) toast.success(success);

@@ -317,6 +317,7 @@ export type Database = {
           id: string
           idempotency_key: string | null
           mode: Database["public"]["Enums"]["booking_mode"]
+          reminded_at: string | null
           salon_id: string
           source: Database["public"]["Enums"]["booking_source"]
           started_at: string | null
@@ -338,6 +339,7 @@ export type Database = {
           id?: string
           idempotency_key?: string | null
           mode: Database["public"]["Enums"]["booking_mode"]
+          reminded_at?: string | null
           salon_id: string
           source?: Database["public"]["Enums"]["booking_source"]
           started_at?: string | null
@@ -358,6 +360,7 @@ export type Database = {
           id?: string
           idempotency_key?: string | null
           mode?: Database["public"]["Enums"]["booking_mode"]
+          reminded_at?: string | null
           salon_id?: string
           source?: Database["public"]["Enums"]["booking_source"]
           started_at?: string | null
@@ -599,6 +602,7 @@ export type Database = {
           id: string
           kind: string
           profile_id: string
+          pushed_at: string | null
           read_at: string | null
           salon_id: string | null
         }
@@ -609,6 +613,7 @@ export type Database = {
           id?: string
           kind: string
           profile_id: string
+          pushed_at?: string | null
           read_at?: string | null
           salon_id?: string | null
         }
@@ -618,6 +623,7 @@ export type Database = {
           id?: string
           kind?: string
           profile_id?: string
+          pushed_at?: string | null
           read_at?: string | null
           salon_id?: string | null
         }
@@ -737,6 +743,42 @@ export type Database = {
         }
         Relationships: []
       }
+      push_subscriptions: {
+        Row: {
+          auth: string
+          created_at: string
+          endpoint: string
+          id: string
+          p256dh: string
+          profile_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          auth: string
+          created_at?: string
+          endpoint: string
+          id?: string
+          p256dh: string
+          profile_id: string
+        }
+        Update: {
+          auth?: string
+          created_at?: string
+          endpoint?: string
+          id?: string
+          p256dh?: string
+          profile_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "push_subscriptions_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       queue_events: {
         Row: {
           actor_id: string | null
@@ -811,6 +853,7 @@ export type Database = {
           created_at: string
           finished_at: string | null
           id: string
+          near_notified_at: string | null
           queue_id: string
           salon_id: string
           serial_number: number
@@ -825,6 +868,7 @@ export type Database = {
           created_at?: string
           finished_at?: string | null
           id?: string
+          near_notified_at?: string | null
           queue_id: string
           salon_id: string
           serial_number: number
@@ -838,6 +882,7 @@ export type Database = {
           created_at?: string
           finished_at?: string | null
           id?: string
+          near_notified_at?: string | null
           queue_id?: string
           salon_id?: string
           serial_number?: number
@@ -1398,9 +1443,34 @@ export type Database = {
     }
     Functions: {
       accept_invitation: { Args: { p_invitation_id: string }; Returns: string }
+      add_walk_in: {
+        Args: {
+          p_barber_id?: string
+          p_key: string
+          p_name: string
+          p_phone?: string
+          p_salon_id: string
+          p_service_ids: string[]
+        }
+        Returns: string
+      }
+      call_next: { Args: { p_barber_id: string }; Returns: string }
       cancel_booking: {
         Args: { p_booking_id: string; p_reason?: string }
         Returns: undefined
+      }
+      claim_pushes: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          auth: string
+          data: Json
+          endpoint: string
+          kind: string
+          locale: Database["public"]["Enums"]["app_locale"]
+          notification_id: string
+          p256dh: string
+          salon_id: string
+        }[]
       }
       consume_rate_limit: {
         Args: { p_key: string; p_max: number; p_window_seconds: number }
@@ -1418,6 +1488,10 @@ export type Database = {
           p_starts_at?: string
         }
         Returns: string
+      }
+      delete_push_subscription: {
+        Args: { p_endpoint: string }
+        Returns: undefined
       }
       get_available_slots: {
         Args: {
@@ -1458,6 +1532,13 @@ export type Database = {
           id: string
           role: Database["public"]["Enums"]["salon_role"]
           salon_name: string
+        }[]
+      }
+      push_keys: {
+        Args: { p_private?: string; p_public?: string }
+        Returns: {
+          private_key: string
+          public_key: string
         }[]
       }
       register_salon: {
@@ -1582,12 +1663,17 @@ export type Database = {
           p_barber_id: string
           p_bio: string
           p_display_name: string
+          p_force?: boolean
           p_profile_id: string
           p_salon_id: string
           p_service_ids: string[]
           p_shifts: Json
         }
         Returns: string
+      }
+      save_push_subscription: {
+        Args: { p_auth: string; p_endpoint: string; p_p256dh: string }
+        Returns: undefined
       }
       search_salons: {
         Args: {
@@ -1615,7 +1701,7 @@ export type Database = {
         Returns: undefined
       }
       set_business_hours: {
-        Args: { p_hours: Json; p_salon_id: string }
+        Args: { p_force?: boolean; p_hours: Json; p_salon_id: string }
         Returns: undefined
       }
       set_queue_paused: {
@@ -1634,6 +1720,7 @@ export type Database = {
         | "completed"
         | "cancelled"
         | "no_show"
+        | "unrecorded"
       complaint_status: "open" | "in_progress" | "resolved" | "dismissed"
       payment_method: "cash" | "bkash" | "nagad" | "sslcommerz"
       payment_status: "pending" | "paid" | "failed" | "refunded" | "cancelled"
@@ -1802,6 +1889,7 @@ export const Constants = {
         "completed",
         "cancelled",
         "no_show",
+        "unrecorded",
       ],
       complaint_status: ["open", "in_progress", "resolved", "dismissed"],
       payment_method: ["cash", "bkash", "nagad", "sslcommerz"],

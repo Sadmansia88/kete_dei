@@ -7,6 +7,7 @@ import { formatClock, formatDay, localName } from '@ketedei/business-logic';
 import { fieldText } from '@ketedei/i18n';
 import type { Service } from '@ketedei/types';
 import type { BarberDetail } from '@/services/salons';
+import { StrandDialog } from '@/components/strand-dialog';
 import { Button } from '@/components/ui/button';
 import { Dialog } from '@/components/ui/dialog';
 import { EmptyState } from '@/components/ui/empty-state';
@@ -104,6 +105,9 @@ function BarberForm({ base, barber, services, members, onDone }: Common & { base
   }));
   const set = (weekday: number, patch: Partial<(typeof days)[number]>) => setDays((all) => all.map((d) => (d.weekday === weekday ? { ...d, ...patch } : d)));
   const working = days.filter((d) => d.on);
+  const [asking, setAsking] = useState<object | null>(null); // the answers waiting for a yes
+  const save = (body: object, force: boolean) => submit({ method: barber ? 'PUT' : 'POST', path: barber ? `${base}/${barber.id}` : base, body: { ...body, force }, success: t('action.saved'),
+    onSuccess: () => { onDone(); router.refresh(); }, onError: (code) => { if (code === 'would_strand') setAsking(body); return code === 'would_strand'; } });
   const check = 'flex items-center gap-3 font-medium';
 
   return (
@@ -114,7 +118,7 @@ function BarberForm({ base, barber, services, members, onDone }: Common & { base
         service_ids: every ? [] : [...does],
         shifts: always ? [] : working.map(({ on: _on, ...d }) => ({ ...d, break_start: d.break_start || null, break_end: d.break_end || null })),
       };
-      submit({ method: barber ? 'PUT' : 'POST', path: barber ? `${base}/${barber.id}` : base, body, success: t('action.saved'), onSuccess: () => { onDone(); router.refresh(); } });
+      save(body, false);
     }}>
       <TextField label={t('brb.name')} name="display_name" defaultValue={barber?.display_name} error={errors.display_name} />
       <TextArea label={t('brb.bio')} name="bio" optional rows={2} defaultValue={barber?.bio ?? ''} error={errors.bio} />
@@ -157,6 +161,7 @@ function BarberForm({ base, barber, services, members, onDone }: Common & { base
           );
         })}
       </fieldset>
+      <StrandDialog open={asking !== null} pending={pending} onClose={() => setAsking(null)} onForce={() => { if (asking) save(asking, true); }} />
       <div className="flex gap-3">
         <Button type="submit" pending={pending} disabled={(!every && does.size === 0) || (!always && working.length === 0)}>{t(barber ? 'action.save' : 'brb.add')}</Button>
         <Button variant="ghost" onClick={onDone}>{t('action.cancel')}</Button>

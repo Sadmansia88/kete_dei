@@ -2,7 +2,7 @@ import { bookingSchema } from '@ketedei/validation';
 import { must } from '@/lib/api/errors';
 import { route } from '@/lib/api/route';
 
-export const POST = route({ body: bookingSchema, limit: { name: 'book', max: 20, seconds: 3600 } }, async ({ db, body }) => ({
+export const POST = route({ notifies: true, body: bookingSchema, limit: { name: 'book', max: 20, seconds: 3600 } }, async ({ db, body }) => ({
   id: must(await db.rpc('create_booking', {
     p_key: body.key,
     p_salon_id: body.salon_id,

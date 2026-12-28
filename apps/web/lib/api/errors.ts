@@ -9,6 +9,7 @@ export class ApiFailure extends Error {
 const RAISED: Record<string, number> = {
   last_owner: 409, too_many_pending_salons: 409, invalid_transition: 409, invitation_invalid: 409,
   service_unavailable: 409, too_long: 409, phone_required: 409, slot_taken: 409, serial_unavailable: 409, too_many_active: 409,
+  queue_empty: 409, would_strand: 409,
   booking_locked: 409, chair_busy: 409, has_bookings: 409, not_a_member: 409,
 };
 const UNIQUE: [string, string][] = [

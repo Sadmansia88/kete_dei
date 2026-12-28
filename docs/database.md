@@ -1,6 +1,6 @@
 # Database
 
-Seven migrations in `supabase/migrations`, run in order. 28 public tables, all with Row Level Security.
+Eight migrations in `supabase/migrations`, run in order. 29 public tables, all with Row Level Security.
 
 ## Rules the database itself enforces
 
@@ -26,6 +26,15 @@ Seven migrations in `supabase/migrations`, run in order. 28 public tables, all w
 - **Appointments.** Free times are calculated from salon hours, holidays, shifts, breaks, days off, existing appointments and, for today, the live queue. The exclusion constraint is the last guard.
 - **Waiting time.** `private.queue_plan` walks the barber's day: the time left on the current customer, then each waiting customer in order, stepping over breaks and reserved appointments that do not leave enough room. If a service overruns, it assumes five more minutes.
 - **Defaults.** A barber with no saved services does all of them. A barber with no saved shifts works whenever the salon is open.
+
+## The live queue
+
+- **Calling.** `call_next` calls the lowest waiting serial. If someone is already called, it calls that person again, so ten taps never skip ten people. A customer who missed their turn can be put back with the same number.
+- **Walk-ins.** `add_walk_in` gives the next serial in the same queue. Staff may use it while online serials are paused.
+- **Live messages.** Triggers send an empty "changed" message to `salon:<id>` or `user:<id>`, once per transaction. The policy on `realtime.messages` decides who may listen. Nobody can send from a browser. Each screen then reads again with its own rights.
+- **Notices.** Triggers write rows in `notifications`. "Your turn is near" goes out once per ticket, when two or fewer people are ahead.
+- **The clock.** `pg_cron` runs every minute for reminders and push delivery, and every half hour to close past days. Unfinished bookings become `unrecorded`; staff can still mark them finished or missed. Nothing is guessed.
+- **Changing hours.** Saving hours or shifts that would leave appointments outside working time raises `would_strand` until the person confirms.
 
 ## Who can read what
 
@@ -65,6 +74,7 @@ erDiagram
   profiles ||--o{ favorites : "profile_id"
   profiles ||--o{ notifications : "profile_id"
   profiles ||--o{ payments : "recorded_by"
+  profiles ||--o{ push_subscriptions : "profile_id"
   profiles ||--o{ queue_events : "actor_id"
   profiles ||--o{ reviews : "customer_id"
   profiles ||--o{ salon_invitations : "invited_by"
@@ -169,6 +179,7 @@ erDiagram
     uuid idempotency_key
     timestamptz started_at
     timestamptz finished_at
+    timestamptz reminded_at
   }
   business_hours {
     uuid salon_id PK, FK
@@ -212,6 +223,7 @@ erDiagram
     jsonb data
     timestamptz read_at
     timestamptz created_at
+    timestamptz pushed_at
   }
   payments {
     uuid id PK
@@ -236,6 +248,14 @@ erDiagram
     timestamptz created_at
     timestamptz updated_at
   }
+  push_subscriptions {
+    uuid id PK
+    uuid profile_id FK
+    text endpoint
+    text p256dh
+    text auth
+    timestamptz created_at
+  }
   queue_events {
     bigint id PK
     uuid salon_id FK
@@ -257,6 +277,7 @@ erDiagram
     timestamptz finished_at
     timestamptz created_at
     timestamptz updated_at
+    timestamptz near_notified_at
   }
   queues {
     uuid id PK

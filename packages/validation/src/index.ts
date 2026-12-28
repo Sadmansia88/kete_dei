@@ -56,6 +56,7 @@ const day = z
   .object({ weekday: z.number().int().min(0).max(6), is_closed: z.boolean(), opens_at: clock.nullable(), closes_at: clock.nullable() })
   .refine((d) => d.is_closed || (d.opens_at && d.closes_at && d.closes_at.slice(0, 5) !== d.opens_at.slice(0, 5)), { message: 'hours', path: ['closes_at'] });
 export const hoursSchema = z.object({
+  force: z.boolean().default(false), // save even if appointments fall outside the new hours
   hours: z.array(day).length(7, 'required').refine((d) => new Set(d.map((x) => x.weekday)).size === 7, 'required'),
 });
 
@@ -85,6 +86,24 @@ export const bookingSchema = z
 export const rescheduleSchema = z.object({ date: isoDate, starts_at: z.iso.datetime({ offset: true }) });
 export const cancelSchema = z.object({ reason: optionalText(300) });
 export const bookingStatusSchema = z.object({ status: z.enum(['confirmed', 'in_service', 'completed', 'no_show']) });
+export const walkInSchema = z.object({
+  key: uuid,
+  service_ids: ids(5).min(1, 'required'),
+  barber_id: uuid.nullish(),
+  name: text(1, 80),
+  phone: z.string().trim().nullish().transform((v, ctx) => {
+    if (!v) return null;
+    const normalized = normalizeBdPhone(v);
+    if (!normalized) ctx.addIssue({ code: 'custom', message: 'phone' });
+    return normalized;
+  }),
+});
+export const readNoticesSchema = z.object({ until: z.iso.datetime({ offset: true }) });
+export const pushSubscriptionSchema = z.object({
+  endpoint: z.url().max(1000),
+  keys: z.object({ p256dh: z.string().min(80).max(100), auth: z.string().min(20).max(30) }),
+});
+export const pushEndpointSchema = z.object({ endpoint: z.url().max(1000) });
 export const queuePauseSchema = z.object({ paused: z.boolean() });
 
 const minutesFrom = (a: string, b: string) => {
@@ -106,6 +125,7 @@ export const barberSchema = z.object({
   profile_id: uuid.nullable(),
   service_ids: ids(200),
   shifts: z.array(shift).max(7),
+  force: z.boolean().default(false),
 });
 export const barberVisibilitySchema = z.object({ is_active: z.boolean() });
 export const closureSchema = z.object({ closed_on: isoDate, reason: optionalText(120) });

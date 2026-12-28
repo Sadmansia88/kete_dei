@@ -1,12 +1,14 @@
-import type { BookingStatus } from '@ketedei/types';
+import type { BookingMode, BookingStatus } from '@ketedei/types';
 
 const ACTIVE: BookingStatus[] = ['pending', 'confirmed', 'in_service'];
 export const isActiveBooking = (status: BookingStatus) => ACTIVE.includes(status);
 
-export type StaffStep = 'confirmed' | 'in_service' | 'completed' | 'no_show' | 'cancelled';
+export type StaffStep = 'confirmed' | 'returned' | 'in_service' | 'completed' | 'no_show' | 'cancelled';
 
 /** The buttons staff see. The database applies the same rules again. */
-export function staffSteps(b: { status: BookingStatus; business_date: string }, desk: boolean, today: string): StaffStep[] {
+export function staffSteps(b: { status: BookingStatus; business_date: string; mode: BookingMode }, desk: boolean, today: string): StaffStep[] {
+  if (b.status === 'unrecorded') return ['completed', 'no_show'];
+  if (b.status === 'no_show') return b.mode === 'live_serial' && b.business_date === today ? ['returned'] : [];
   if (b.status === 'in_service') return ['completed'];
   if (b.status === 'pending') return desk ? ['confirmed', 'cancelled'] : [];
   if (b.status !== 'confirmed') return [];

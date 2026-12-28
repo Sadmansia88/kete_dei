@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Pause, Play } from 'lucide-react';
+import { Megaphone, Pause, Play } from 'lucide-react';
 import type { StaffStep } from '@ketedei/business-logic';
 import { Button } from '@/components/ui/button';
 import { Dialog } from '@/components/ui/dialog';
@@ -19,10 +19,10 @@ export function StaffActions({ id, name, steps }: { id: string; name: string; st
   return (
     <div className="flex flex-wrap gap-2">
       {steps.map((step) => {
-        const main = step === 'confirmed' || step === 'in_service' || step === 'completed';
+        const main = step === 'confirmed' || step === 'in_service' || step === 'completed' || step === 'returned';
         return (
           <Button key={step} size="sm" variant={main ? 'primary' : 'outline'} disabled={pending} aria-label={`${t(`desk.${step}`)}: ${name}`}
-            onClick={() => (step === 'cancelled' ? setCancelling(true) : submit({ method: 'POST', path: `/bookings/${id}/status`, body: { status: step }, onError: () => router.refresh() }))}>
+            onClick={() => (step === 'cancelled' ? setCancelling(true) : submit({ method: 'POST', path: `/bookings/${id}/status`, body: { status: step === 'returned' ? 'confirmed' : step }, onError: () => { router.refresh(); } }))}>
             {t(`desk.${step}`)}
           </Button>
         );
@@ -35,6 +35,19 @@ export function StaffActions({ id, name, steps }: { id: string; name: string; st
         </form>
       </Dialog>
     </div>
+  );
+}
+
+export function CallButton({ barberId, chair, again }: { barberId: string; chair: string; again: boolean }) {
+  const { t } = useI18n();
+  const router = useRouter();
+  const { submit, pending } = useSubmit();
+  const label = t(again ? 'desk.recall' : 'desk.call');
+  return (
+    <Button size="sm" variant={again ? 'outline' : 'primary'} pending={pending} aria-label={`${label}: ${chair}`}
+      onClick={() => submit({ method: 'POST', path: `/barbers/${barberId}/call`, onError: () => { router.refresh(); } })}>
+      {!pending && <Megaphone aria-hidden />} {label}
+    </Button>
   );
 }
 

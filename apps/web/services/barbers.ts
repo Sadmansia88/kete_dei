@@ -10,5 +10,5 @@ export const saveBarber = (db: SupabaseClient<Database>, salonId: string, barber
   // The generated types cannot say that these SQL arguments accept null.
   db.rpc('save_barber', {
     p_salon_id: salonId, p_barber_id: barberId, p_display_name: b.display_name, p_bio: b.bio,
-    p_profile_id: b.profile_id, p_service_ids: b.service_ids, p_shifts: b.shifts,
+    p_profile_id: b.profile_id, p_service_ids: b.service_ids, p_shifts: b.shifts, p_force: b.force,
   } as unknown as SaveArgs);

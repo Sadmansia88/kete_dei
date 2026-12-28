@@ -1,16 +1,22 @@
 'use client';
 
 import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { closesNextDay } from '@ketedei/business-logic';
 import type { BusinessHour } from '@ketedei/types';
 import { fieldText } from '@ketedei/i18n';
+import { StrandDialog } from '@/components/strand-dialog';
 import { Button } from '@/components/ui/button';
 import { useI18n } from '@/components/i18n-provider';
 import { useSubmit } from '@/hooks/use-submit';
 
 export function HoursForm({ salonId, hours, editable }: { salonId: string; hours: BusinessHour[]; editable: boolean }) {
   const { t } = useI18n();
+  const router = useRouter();
   const { submit, pending, errors } = useSubmit();
+  const [asking, setAsking] = useState(false);
+  const save = (force: boolean) => submit({ method: 'PUT', path: `/salons/${salonId}/hours`, body: { hours: days, force }, success: t('action.saved'),
+    onSuccess: () => { setAsking(false); router.refresh(); }, onError: (code) => { if (code === 'would_strand') setAsking(true); return code === 'would_strand'; } });
   const [days, setDays] = useState(() => hours.map((h) => ({
     weekday: h.weekday, is_closed: h.is_closed, opens_at: h.opens_at?.slice(0, 5) ?? '10:00', closes_at: h.closes_at?.slice(0, 5) ?? '21:00' })));
   const change = (weekday: number, patch: Partial<(typeof days)[number]>) =>
@@ -20,7 +26,7 @@ export function HoursForm({ salonId, hours, editable }: { salonId: string; hours
   return (
     <form method="post" className="grid gap-6" onSubmit={(e) => {
       e.preventDefault();
-      submit({ method: 'PUT', path: `/salons/${salonId}/hours`, body: { hours: days }, success: t('action.saved') });
+      save(false);
     }}>
       <div className="grid gap-1">
         <h1 className="text-3xl">{t('biz.tab.hours')}</h1>
@@ -51,6 +57,7 @@ export function HoursForm({ salonId, hours, editable }: { salonId: string; hours
           );
         })}
       </fieldset>
+      <StrandDialog open={asking} pending={pending} onClose={() => setAsking(false)} onForce={() => save(true)} />
       {editable && <Button type="submit" pending={pending} className="justify-self-start">{t('action.save')}</Button>}
     </form>
   );

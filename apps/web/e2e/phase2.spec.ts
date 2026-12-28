@@ -22,7 +22,6 @@ test.beforeAll(async ({ browser }) => {
     select $1, d, date_trunc('hour', (now() at time zone 'Asia/Dhaka') - interval '1 hour')::time, date_trunc('hour', (now() at time zone 'Asia/Dhaka') - interval '2 hours')::time from generate_series(0, 6) d`, [salonId]);
   await db.query(`insert into services (salon_id, name, price_bdt, duration_minutes) values ($1, 'Haircut', 250, 30), ($1, 'Shave', 150, 15)`, [salonId]);
 });
-test.afterAll(() => db.end());
 
 test('a salon without barbers asks for a phone call; the owner adds two barbers', async () => {
   await customer.goto(`/salons/${slug}`);

@@ -26,6 +26,12 @@ Success: `{ "ok": true, "data": … }`. Failure: `{ "ok": false, "error": { "cod
 | POST /bookings/:id/cancel, /reschedule | the customer, or the salon's desk | Cancels with an optional reason; moves an appointment |
 | POST /bookings/:id/status | desk, or the barber for their own | `confirmed`, `in_service`, `completed`, `no_show` |
 | POST /barbers/:id/queue | desk, or that barber | Pauses or reopens today's serials |
+| POST /barbers/:id/call | desk, or that barber | Calls the next serial, or the same customer again |
+| POST /salons/:id/walk-ins | desk, or a barber for their own chair | Adds a walk-in; send a `key` as for bookings |
+| GET, PATCH /notifications | signed in | Latest notices; marks as read up to a time |
+| GET /auth/realtime-token | signed in | A token for live updates, valid under an hour |
+| GET, PUT, DELETE /push/subscription | signed in | The site's public push key; saves or removes this browser |
+| POST /push/deliver | the database's clock | Sends waiting push alerts; safe for anyone to call |
 | PUT, DELETE /favourites/:salonId | signed in | Saves or removes a salon |
 | POST /salons | signed in | Registers a salon |
 | PATCH /salons/:id | owner, manager | Edits the public profile |

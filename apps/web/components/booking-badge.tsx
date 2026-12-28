@@ -1,10 +1,10 @@
-import { Ban, CircleCheck, Clock, Scissors, UserX } from 'lucide-react';
+import { Ban, CircleCheck, CircleHelp, Clock, Scissors, UserX } from 'lucide-react';
 import type { Translate } from '@ketedei/i18n';
 import type { BookingStatus } from '@ketedei/types';
 
 const LOOK = {
   pending: [Clock, 'text-gold-ink'], confirmed: [CircleCheck, 'text-success'], in_service: [Scissors, 'text-gold-ink'],
-  completed: [CircleCheck, 'text-muted'], cancelled: [Ban, 'text-danger'], no_show: [UserX, 'text-danger'],
+  completed: [CircleCheck, 'text-muted'], cancelled: [Ban, 'text-danger'], no_show: [UserX, 'text-danger'], unrecorded: [CircleHelp, 'text-muted'],
 } as const;
 
 export function BookingBadge({ status, t }: { status: BookingStatus; t: Translate }) {

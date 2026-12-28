@@ -18,7 +18,7 @@ export async function proxy(request: NextRequest) {
   });
   const { data } = await supabase.auth.getUser();
   const { pathname, search } = request.nextUrl;
-  if (!data.user && /^\/(account|bookings|favourites|business|admin|update-password)(\/|$)/.test(pathname)) {
+  if (!data.user && /^\/(account|bookings|favourites|notifications|business|admin|update-password)(\/|$)/.test(pathname)) {
     const url = new URL('/login', request.url);
     url.searchParams.set('next', pathname + search);
     return NextResponse.redirect(url);
@@ -26,4 +26,4 @@ export async function proxy(request: NextRequest) {
   return response;
 }
 
-export const config = { matcher: ['/((?!_next/static|_next/image|favicon.ico|icon.svg|.*\\.(?:png|jpg|webp|woff2)$).*)'] };
+export const config = { matcher: ['/((?!_next/static|_next/image|favicon.ico|icon.svg|sw.js|manifest.webmanifest|.*\\.(?:png|jpg|webp|woff2)$).*)'] };

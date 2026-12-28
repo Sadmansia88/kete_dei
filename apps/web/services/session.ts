@@ -31,3 +31,8 @@ export async function getMyWork() {
   ]);
   return { salons: must(salons), invitations: must(invitations) };
 }
+
+export async function countUnread(profileId: string): Promise<number> {
+  const { count } = await (await userClient()).from('notifications').select('id', { count: 'exact', head: true }).eq('profile_id', profileId).is('read_at', null);
+  return count ?? 0;
+}

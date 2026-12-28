@@ -6,19 +6,21 @@ flowchart TD
   Mobile["Mobile app (Expo)<br/>bearer token"] --> API
   API["API /api/v1<br/>origin, sign-in, rate limit, validation"] -->|acts as the signed-in user| DB
   DB["Supabase PostgreSQL<br/>RLS, constraints, functions"]
-  DB -. Phase 3 .-> RT["Realtime, push, SMS"]
+  DB --> RT["Realtime messages, push alerts"]
   Pay["SSLCommerz, bKash, Nagad"] -. Phase 4, Edge Function .-> DB
 ```
 
 ## Decisions
 
 1. **The database is the final guard.** The API validates and gives good errors, but RLS, grants and constraints hold even if someone calls Supabase directly.
-2. **The browser never talks to Supabase.** Sign-in happens on the server and the session cookie is httpOnly. Phase 3 will give the browser a short-lived token for Realtime.
-3. **The secret key does one job.** `serviceClient()` is used only by the rate limiter.
-4. **Shared rules live in packages.** Web and mobile use the same Zod schemas, phone and money formatting, translations, API client and colours.
-5. **Errors are codes.** The API returns `{ ok: false, error: { code, fields } }`; each app translates the code.
-6. **The booking steps live in the address.** Back, refresh and signing in half-way all keep the customer's choices.
-7. **Text colours differ from the brand palette.** #C9A66B on ivory has 2.0:1 contrast, so gold is a fill. `gold-ink` and `muted` are darker shades that pass 4.5:1.
+2. **The browser talks to Supabase only to listen.** Sign-in and every read and write go through our server, and the session cookie is httpOnly. For live updates the page gets an access token that ends within the hour and is kept in memory only. The refresh token never leaves the cookie.
+3. **The secret key does two jobs:** rate limiting and push delivery.
+4. **Live messages carry no data.** They say only "changed". If the connection drops, screens ask every 15 seconds and catch up when it returns.
+5. **Push needs no setup.** The site makes its own key pair the first time and keeps it in the database's private schema.
+6. **Shared rules live in packages.** Web and mobile use the same Zod schemas, phone and money formatting, translations, API client and colours.
+7. **Errors are codes.** The API returns `{ ok: false, error: { code, fields } }`; each app translates the code.
+8. **The booking steps live in the address.** Back, refresh and signing in half-way all keep the customer's choices.
+9. **Text colours differ from the brand palette.** #C9A66B on ivory has 2.0:1 contrast, so gold is a fill. `gold-ink` and `muted` are darker shades that pass 4.5:1.
 
 ## Sessions and roles
 

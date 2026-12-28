@@ -56,9 +56,12 @@ describe('hours past midnight', () => {
 
 it('booking steps and dates', () => {
   const today = '2026-12-28';
-  expect(staffSteps({ status: 'confirmed', business_date: today }, true, today)).toEqual(['in_service', 'no_show', 'cancelled']);
-  expect(staffSteps({ status: 'confirmed', business_date: '2026-12-29' }, false, today)).toEqual([]);
-  expect(staffSteps({ status: 'pending', business_date: today }, false, today)).toEqual([]);
+  expect(staffSteps({ status: 'confirmed', business_date: today, mode: 'live_serial' }, true, today)).toEqual(['in_service', 'no_show', 'cancelled']);
+  expect(staffSteps({ status: 'confirmed', business_date: '2026-12-29', mode: 'live_serial' }, false, today)).toEqual([]);
+  expect(staffSteps({ status: 'pending', business_date: today, mode: 'live_serial' }, false, today)).toEqual([]);
+  expect(staffSteps({ status: 'no_show', business_date: today, mode: 'live_serial' }, true, today)).toEqual(['returned']);
+  expect(staffSteps({ status: 'no_show', business_date: today, mode: 'appointment' }, true, today)).toEqual([]);
+  expect(staffSteps({ status: 'unrecorded', business_date: '2026-12-27', mode: 'appointment' }, false, today)).toEqual(['completed', 'no_show']);
   expect(customerCanChange({ status: 'confirmed', starts_at: '2026-12-28T10:00:00Z' }, new Date('2026-12-28T10:00:00Z'))).toBe(false);
   expect(customerCanChange({ status: 'confirmed', starts_at: null }, new Date())).toBe(true);
   expect(addDays('2026-12-31', 1)).toBe('2027-01-01');

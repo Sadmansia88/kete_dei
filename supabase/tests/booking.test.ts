@@ -1,33 +1,8 @@
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { anon, barber, join, person, pool, salonFor, sql, type Person } from './helpers';
+import { anon, appointment, barber, customer, join, minutesFromNow, openSalon, person, plus, pool, salonFor, serial, slots, sql, ticket, type Open, type Person } from './helpers';
 
 afterAll(() => pool.end());
-const PHONE = { phone: '' };
-let n = 0;
-const customer = (name = 'Customer') => person(name, { ...PHONE, phone: `+88017${String(Date.now() % 1e6).padStart(6, '0')}${String(n++ % 100).padStart(2, '0')}` });
-
-/** A salon that opened an hour ago and closes in 22 hours, so tests pass at any time of day. */
-async function openSalon(owner: Person, barbers = 1, minutes = 30) {
-  const id = await salonFor(owner);
-  await sql(`update business_hours set opens_at = ((now() at time zone 'Asia/Dhaka') - interval '1 hour')::time(0),
-             closes_at = ((now() at time zone 'Asia/Dhaka') - interval '2 hours')::time(0) where salon_id = $1`, [id]);
-  const chairs = await Promise.all(Array.from({ length: barbers }, () => barber(id)));
-  const [service] = await sql<{ id: string }>(`insert into services (salon_id, name, price_bdt, duration_minutes) values ($1, 'Haircut', 250, $2) returning id`, [id, minutes]);
-  const [{ d }] = await sql<{ d: string }>(`select salon_business_date($1)::text as d`, [id]) as [{ d: string }];
-  return { id, chairs, service: service!.id, today: d };
-}
-type Open = Awaited<ReturnType<typeof openSalon>>;
-const serial = (who: Person, s: Open, extra: Record<string, unknown> = {}) =>
-  who.db.rpc('create_booking', { p_key: randomUUID(), p_salon_id: s.id, p_service_ids: [s.service], p_mode: 'live_serial', ...extra });
-const appointment = (who: Person, s: Open, date: string, at: string, extra: Record<string, unknown> = {}) =>
-  who.db.rpc('create_booking', { p_key: randomUUID(), p_salon_id: s.id, p_service_ids: [s.service], p_mode: 'appointment', p_date: date, p_starts_at: at, ...extra });
-const slots = async (s: Open, date: string, barberId?: string) =>
-  ((await anon().rpc('get_available_slots', { p_salon_id: s.id, p_service_ids: [s.service], p_date: date, p_barber_id: barberId })).data ?? []).map((r) => new Date(r.starts_at).toISOString());
-const plus = (date: string, days: number) => new Date(Date.parse(date) + days * 864e5).toISOString().slice(0, 10);
-const ticket = async (who: Person, id: string) => (await who.db.rpc('get_ticket', { p_booking_id: id }).single()).data!;
-const minutesFromNow = (iso: string) => (Date.parse(iso) - Date.now()) / 60_000;
-
 describe('live serials', () => {
   let owner: Person, people: Person[];
   beforeAll(async () => { owner = await customer('Owner'); people = await Promise.all(Array.from({ length: 20 }, () => customer())); });

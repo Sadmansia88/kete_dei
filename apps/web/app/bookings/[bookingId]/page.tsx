@@ -1,9 +1,10 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { MapPin, Phone } from 'lucide-react';
-import { addDays, customerCanChange, directionsUrl, formatBdPhone, formatBdt, formatDay, formatDuration, formatNumber, formatTime, localName } from '@ketedei/business-logic';
+import { addDays, customerCanChange, directionsUrl, formatBdPhone, formatBdt, formatDay, formatDuration, formatNumber, formatTime, isActiveBooking, localName } from '@ketedei/business-logic';
 import { BookingBadge } from '@/components/booking-badge';
-import { AutoRefresh } from '@/components/auto-refresh';
+import { LiveRefresh } from '@/components/live/live-refresh';
+import { PushControl } from '@/components/live/push-control';
 import { getI18n } from '@/lib/i18n';
 import { availableSlots, getMyBooking } from '@/services/bookings';
 import { businessDate } from '@/services/salons';
@@ -15,7 +16,9 @@ type Props = { params: Promise<{ bookingId: string }>; searchParams: Promise<{ m
 export default async function BookingPage({ params, searchParams }: Props) {
   const [{ t, locale }, { booking: b, ticket, db }, query] = await Promise.all([getI18n(), getMyBooking((await params).bookingId), searchParams]);
   const changeable = customerCanChange({ status: b.status, starts_at: b.slot?.starts_at ?? null }, new Date());
-  const waiting = b.status === 'confirmed' && ticket !== null;
+  const called = b.status === 'confirmed' && ticket?.status === 'called';
+  const waiting = b.status === 'confirmed' && ticket !== null && !called;
+  const active = isActiveBooking(b.status);
 
   let move = null;
   if (changeable && b.slot && b.salon && query.move) {
@@ -30,7 +33,13 @@ export default async function BookingPage({ params, searchParams }: Props) {
 
   return (
     <div className="mx-auto grid max-w-2xl gap-10 py-12">
-      {(waiting || b.status === 'pending' || b.status === 'in_service') && <AutoRefresh seconds={30} />}
+      {active && b.salon && <LiveRefresh salonId={b.salon.id} />}
+      {called && (
+        <div role="alert" className="grid gap-1 rounded-lg bg-gold p-6 text-on-gold">
+          <p className="font-heading text-3xl font-extrabold">{t('bk.called')}</p>
+          <p>{t('bk.called.body')}</p>
+        </div>
+      )}
       <header className="grid gap-2">
         <BookingBadge status={b.status} t={t} />
         <h1 className="text-3xl sm:text-4xl">{b.salon ? <Link href={`/salons/${b.salon.slug}`} className="hover:underline">{localName(b.salon, locale)}</Link> : t('nav.bookings')}</h1>
@@ -52,7 +61,7 @@ export default async function BookingPage({ params, searchParams }: Props) {
                   <div key={label} className="grid content-between gap-1 px-1"><dt className="text-sm text-muted">{t(label)}</dt><dd className="font-heading text-xl font-bold tabular-nums sm:text-2xl">{value}</dd></div>
                 ))}
               </dl>
-              <p className="px-6 pb-6 text-center text-sm text-muted">{t('bk.refresh')}</p>
+              <p className="px-6 pb-6 text-center text-sm text-muted">{t('bk.live')}</p>
             </>
           )}
         </section>
@@ -73,6 +82,7 @@ export default async function BookingPage({ params, searchParams }: Props) {
           </div>
         )}
       </section>
+      {active && <PushControl compact />}
       {changeable && <BookingActions id={b.id} canMove={b.slot !== null} move={move} />}
     </div>
   );

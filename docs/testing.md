@@ -21,7 +21,7 @@ For browser tests, install Chromium once with `pnpm --filter @ketedei/web exec p
 
 ## Results, 28 December 2026
 
-30 unit, 54 database and 20 browser tests passed. They ran against PostgreSQL 16 with Supabase Auth 2.180 and PostgREST 13 started individually, because Docker images were not reachable. Photo uploads were tested against a small stand-in for Supabase Storage that applies the same database policies.
+32 unit, 69 database and 30 browser tests passed. They ran against PostgreSQL 16 with Supabase Auth 2.180 and PostgREST 13 started individually, because Docker images were not reachable. Photo uploads were tested against a small stand-in for Supabase Storage that applies the same database policies. Live updates were tested against a small stand-in for Supabase Realtime that uses the same listening rules. Push alerts were tested up to the point where they leave our server; no real phone has received one yet.
 
 The mobile app type-checks. It has not been opened on a phone or simulator, and has no booking screens yet.
 
@@ -34,13 +34,13 @@ The mobile app type-checks. It has not been opened on a phone or simulator, and 
 | 3 | Admin verifies salons | Done |
 | 4 | Discover verified salons | Done |
 | 5, 6 | Book, receive a serial | Done: 60 simultaneous requests, no duplicate or missing number |
-| 7, 8, 9 | Live tracking, call next, turn alerts | Phase 3; today the ticket refreshes every 30 seconds and staff press Start and Finish |
+| 7, 8, 9 | Live tracking, call next, turn alerts | Done on the web; push alerts still need a check on a real phone |
 | 10, 11 | Appointments, conflicts prevented | Done: 20 people racing for one time, one wins |
 | 12 | Manage barbers | Done |
 | 13 | Manage services | Done |
-| 14 | Walk-ins | Phase 3 |
+| 14 | Walk-ins | Done |
 | 15 | Cancel bookings | Done, and appointments can be moved |
 | 16, 17 | Reviews, analytics | Phase 4 |
-| 18 | Multi-tenant security | Done for Phases 1 and 2; retest as features arrive |
+| 18 | Multi-tenant security | Done for Phases 1 to 3; retest as features arrive |
 | 19 | Web and mobile share logic | Done for Phase 1 |
 | 20 | Phone, tablet and desktop | Done for all web screens so far, in both languages |

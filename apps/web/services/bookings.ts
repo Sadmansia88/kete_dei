@@ -10,7 +10,7 @@ import { requireProfile } from './session';
 
 type Db = SupabaseClient<Database>;
 
-const SHAPE = `id, mode, status, business_date, customer_name, customer_phone, customer_id, total_bdt, duration_minutes, cancel_reason, barber_id,
+const SHAPE = `id, mode, source, status, business_date, customer_name, customer_phone, customer_id, total_bdt, duration_minutes, cancel_reason, barber_id,
   salon:salons(id, slug, name, name_bn, phone, area, address_line, latitude, longitude),
   barber:barbers(display_name), items:booking_items(service_name, service:services(name, name_bn)),
   slot:appointment_slots(starts_at), ticket:queue_tickets(serial_number, status)` as const;
