@@ -1,9 +1,10 @@
-import { registerSalonSchema } from '@ketedei/validation';
+import { registerSalonSchema, salonSearchSchema } from '@ketedei/validation';
 import { must } from '@/lib/api/errors';
 import { route } from '@/lib/api/route';
-import { listPublicSalons } from '@/services/salons';
+import { searchSalons } from '@/services/salons';
 
-export const GET = route({ auth: false, limit: { name: 'read', max: 120, seconds: 60 } }, ({ db }) => listPublicSalons(db));
+export const GET = route({ auth: false, limit: { name: 'read', max: 120, seconds: 60 } }, ({ db, req }) =>
+  searchSalons(db, salonSearchSchema.parse(Object.fromEntries(req.nextUrl.searchParams))));
 
 export const POST = route(
   { body: registerSalonSchema, limit: { name: 'salon-create', max: 5, seconds: 86_400 } },

@@ -1,0 +1,79 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { MapPin, Phone } from 'lucide-react';
+import { addDays, customerCanChange, directionsUrl, formatBdPhone, formatBdt, formatDay, formatDuration, formatNumber, formatTime, localName } from '@ketedei/business-logic';
+import { BookingBadge } from '@/components/booking-badge';
+import { AutoRefresh } from '@/components/auto-refresh';
+import { getI18n } from '@/lib/i18n';
+import { availableSlots, getMyBooking } from '@/services/bookings';
+import { businessDate } from '@/services/salons';
+import { BookingActions } from './actions';
+
+export const generateMetadata = async (): Promise<Metadata> => ({ title: (await getI18n()).t('nav.bookings') });
+type Props = { params: Promise<{ bookingId: string }>; searchParams: Promise<{ move?: string }> };
+
+export default async function BookingPage({ params, searchParams }: Props) {
+  const [{ t, locale }, { booking: b, ticket, db }, query] = await Promise.all([getI18n(), getMyBooking((await params).bookingId), searchParams]);
+  const changeable = customerCanChange({ status: b.status, starts_at: b.slot?.starts_at ?? null }, new Date());
+  const waiting = b.status === 'confirmed' && ticket !== null;
+
+  let move = null;
+  if (changeable && b.slot && b.salon && query.move) {
+    const today = await businessDate(db, b.salon.id);
+    const days = Array.from({ length: 31 }, (_, i) => addDays(today, i));
+    const date = days.find((d) => d === query.move) ?? days[0]!;
+    const { data } = await db.from('booking_items').select('service_id').eq('booking_id', b.id);
+    // If a service has since been withdrawn there is nothing to offer, but cancelling still works.
+    const slots = await availableSlots(db, b.salon.id, (data ?? []).map((i) => i.service_id), date, b.barber_id ?? undefined).catch(() => []);
+    move = { days, date, slots };
+  }
+
+  return (
+    <div className="mx-auto grid max-w-2xl gap-10 py-12">
+      {(waiting || b.status === 'pending' || b.status === 'in_service') && <AutoRefresh seconds={30} />}
+      <header className="grid gap-2">
+        <BookingBadge status={b.status} t={t} />
+        <h1 className="text-3xl sm:text-4xl">{b.salon ? <Link href={`/salons/${b.salon.slug}`} className="hover:underline">{localName(b.salon, locale)}</Link> : t('nav.bookings')}</h1>
+        <p className="text-lg">{formatDay(b.business_date, locale)}{b.slot && <>, <strong className="tabular-nums">{formatTime(b.slot.starts_at, locale)}</strong></>}</p>
+        {b.cancel_reason && <p className="text-muted">{t('bk.reason', { reason: b.cancel_reason })}</p>}
+      </header>
+
+      {ticket && (
+        // The paper serial slip a salon hands out, torn edge included.
+        <section aria-live="polite" className="dark rounded-lg bg-[#171717] text-ink ring-1 ring-line">
+          <div className="grid justify-items-center gap-1 px-6 pt-8 pb-6">
+            <p className="text-sm text-gold-ink">{t('bk.serial')}</p>
+            <p className="font-heading text-8xl leading-none font-extrabold tabular-nums">{formatNumber(ticket.serial_number, locale)}</p>
+          </div>
+          {waiting && (
+            <>
+              <dl className="grid grid-cols-3 border-t-2 border-dashed border-field px-2 py-6 text-center">
+                {([['bk.now', ticket.now_serving === null ? '–' : formatNumber(ticket.now_serving, locale)], ['bk.ahead', formatNumber(ticket.ahead, locale)], ['bk.expected', formatTime(ticket.expected_at, locale)]] as const).map(([label, value]) => (
+                  <div key={label} className="grid content-between gap-1 px-1"><dt className="text-sm text-muted">{t(label)}</dt><dd className="font-heading text-xl font-bold tabular-nums sm:text-2xl">{value}</dd></div>
+                ))}
+              </dl>
+              <p className="px-6 pb-6 text-center text-sm text-muted">{t('bk.refresh')}</p>
+            </>
+          )}
+        </section>
+      )}
+
+      <section className="grid gap-3">
+        {b.items.map((i, n) => <p key={n} className="font-medium">{i.service ? localName(i.service, locale) : i.service_name}</p>)}
+        <p className="text-muted">
+          {formatDuration(b.duration_minutes, locale)} · {formatBdt(b.total_bdt, locale)}
+          {b.barber && <> · {t('bk.with', { barber: b.barber.display_name })}</>} · {t('bk.for', { name: b.customer_name })}
+        </p>
+        {b.salon && (
+          <div className="flex flex-wrap gap-x-6 gap-y-2">
+            <a href={`tel:${b.salon.phone}`} className="inline-flex items-center gap-1.5 underline"><Phone className="size-4" aria-hidden /> {formatBdPhone(b.salon.phone)}</a>
+            {b.salon.latitude !== null && b.salon.longitude !== null
+              ? <a href={directionsUrl(b.salon.latitude, b.salon.longitude)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 underline"><MapPin className="size-4" aria-hidden /> {t('salon.directions')}</a>
+              : <span className="inline-flex items-center gap-1.5"><MapPin className="size-4" aria-hidden /> {b.salon.address_line}, {b.salon.area}</span>}
+          </div>
+        )}
+      </section>
+      {changeable && <BookingActions id={b.id} canMove={b.slot !== null} move={move} />}
+    </div>
+  );
+}

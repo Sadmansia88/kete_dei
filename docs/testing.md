@@ -19,11 +19,11 @@ Both database suites write test records. Run them against a local stack only, th
 
 For browser tests, install Chromium once with `pnpm --filter @ketedei/web exec playwright install chromium`.
 
-## Phase 1 results, 28 December 2026
+## Results, 28 December 2026
 
-25 unit, 36 database and 10 browser tests passed. They ran against PostgreSQL 16 with Supabase Auth 2.180 and PostgREST 13 started individually, because Docker images were not reachable. The full Supabase CLI stack uses PostgreSQL 17 and has not been run yet.
+30 unit, 54 database and 19 browser tests passed. They ran against PostgreSQL 16 with Supabase Auth 2.180 and PostgREST 13 started individually, because Docker images were not reachable. Photo uploads were tested against a small stand-in for Supabase Storage that applies the same database policies.
 
-The mobile app type-checks and bundles for Android and iOS. It has not been opened on a phone or simulator.
+The mobile app type-checks. It has not been opened on a phone or simulator, and has no booking screens yet.
 
 ## Acceptance criteria
 
@@ -32,15 +32,15 @@ The mobile app type-checks and bundles for Android and iOS. It has not been open
 | 1 | Register and log in | Done on web; mobile not tried on a device |
 | 2 | Owner registers a salon | Done |
 | 3 | Admin verifies salons | Done |
-| 4 | Discover verified salons | Partly: list and page work; search and nearby in Phase 2 |
-| 5, 6 | Book, receive a serial | Phase 2 |
-| 7, 8, 9 | Live tracking, call next, turn alerts | Phase 3 |
-| 10, 11 | Appointments, conflicts prevented | Phase 2; the conflict constraint is in place and tested |
-| 12 | Manage barbers | Phase 2 |
+| 4 | Discover verified salons | Done |
+| 5, 6 | Book, receive a serial | Done: 60 simultaneous requests, no duplicate or missing number |
+| 7, 8, 9 | Live tracking, call next, turn alerts | Phase 3; today the ticket refreshes every 30 seconds and staff press Start and Finish |
+| 10, 11 | Appointments, conflicts prevented | Done: 20 people racing for one time, one wins |
+| 12 | Manage barbers | Done |
 | 13 | Manage services | Done |
 | 14 | Walk-ins | Phase 3 |
-| 15 | Cancel bookings | Phase 2 |
+| 15 | Cancel bookings | Done, and appointments can be moved |
 | 16, 17 | Reviews, analytics | Phase 4 |
-| 18 | Multi-tenant security | Done for Phase 1 data; retest as features arrive |
+| 18 | Multi-tenant security | Done for Phases 1 and 2; retest as features arrive |
 | 19 | Web and mobile share logic | Done for Phase 1 |
-| 20 | Phone, tablet and desktop | Done for Phase 1 web screens |
+| 20 | Phone, tablet and desktop | Done for all web screens so far, in both languages |

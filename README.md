@@ -2,7 +2,7 @@
 
 **Your Style. Your Time.** A multi-salon booking and live-queue platform for Bangladesh.
 
-**Status: Phase 1 of 6.** Accounts, roles, salon registration and verification, services and prices, opening hours and staff work. Booking and queues do not exist yet.
+**Status: Phase 2 of 6.** Live at https://kete-dei.vercel.app. Salons, barbers, search, live serials, appointments, cancelling and rescheduling work on the web. Real-time updates, walk-ins and alerts are Phase 3; payments and reviews are Phase 4.
 
 ## Run it
 

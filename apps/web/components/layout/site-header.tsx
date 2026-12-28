@@ -10,9 +10,10 @@ export async function SiteHeader() {
   const link = 'rounded-md px-3 py-2 text-sm font-medium hover:bg-sunken';
   const items = (
     <>
-      <Link href="/#salons" className={link}>{t('nav.salons')}</Link>
+      <Link href="/salons" className={link}>{t('nav.salons')}</Link>
       {profile ? (
         <>
+ <Link href="/bookings" className={link}>{t('nav.bookings')}</Link>
           <Link href="/account" className={link}>{t('nav.account')}</Link>
           {profile.platform_role === 'super_admin' && <Link href="/admin/salons" className={link}>{t('nav.admin')}</Link>}
           <SignOutButton />

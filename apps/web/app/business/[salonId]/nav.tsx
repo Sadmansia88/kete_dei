@@ -2,13 +2,15 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Clock, LayoutDashboard, Scissors, Store, Users } from 'lucide-react';
+import { CalendarDays, Clock, LayoutDashboard, Scissors, Store, UserRound, Users } from 'lucide-react';
 import { useI18n } from '@/components/i18n-provider';
 import { cn } from '@/lib/utils';
 
 const TABS = [
   ['', 'biz.tab.overview', LayoutDashboard],
+  ['/bookings', 'biz.tab.bookings', CalendarDays],
   ['/services', 'biz.tab.services', Scissors],
+  ['/barbers', 'biz.tab.barbers', UserRound],
   ['/hours', 'biz.tab.hours', Clock],
   ['/profile', 'biz.tab.profile', Store],
   ['/team', 'biz.tab.team', Users],

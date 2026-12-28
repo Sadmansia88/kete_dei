@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { closesNextDay } from '@ketedei/business-logic';
 import type { BusinessHour } from '@ketedei/types';
 import { fieldText } from '@ketedei/i18n';
 import { Button } from '@/components/ui/button';
@@ -23,7 +24,7 @@ export function HoursForm({ salonId, hours, editable }: { salonId: string; hours
     }}>
       <div className="grid gap-1">
         <h1 className="text-3xl">{t('biz.tab.hours')}</h1>
-        <p className="text-muted">{t(editable ? 'hours.lead' : 'view_only')}</p>
+        <p className="text-muted">{editable ? `${t('hours.lead')} ${t('hours.night')}` : t('view_only')}</p>
       </div>
       <fieldset disabled={!editable} className="border-t border-line">
         {days.map((d, i) => {
@@ -44,6 +45,7 @@ export function HoursForm({ salonId, hours, editable }: { salonId: string; hours
                     onChange={(e) => change(d.weekday, { closes_at: e.target.value })} />
                 </div>
               )}
+              {!d.is_closed && closesNextDay(d.opens_at, d.closes_at) && <span className="text-sm font-medium text-gold-ink">{t('salon.next_day')}</span>}
               {error && <p className="w-full text-sm text-danger">{fieldText(t, error)}</p>}
             </div>
           );

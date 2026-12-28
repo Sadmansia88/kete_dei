@@ -18,7 +18,7 @@ export async function proxy(request: NextRequest) {
   });
   const { data } = await supabase.auth.getUser();
   const { pathname, search } = request.nextUrl;
-  if (!data.user && /^\/(account|business|admin|update-password)(\/|$)/.test(pathname)) {
+  if (!data.user && /^\/(account|bookings|favourites|business|admin|update-password)(\/|$)/.test(pathname)) {
     const url = new URL('/login', request.url);
     url.searchParams.set('next', pathname + search);
     return NextResponse.redirect(url);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { can, formatBdt, formatClock, formatDuration, isOpenAt, normalizeBdPhone, remainingSetup } from './index';
+import { can, formatBdt, formatClock, formatDuration, isOpenAt, normalizeBdPhone, remainingSetup, addDays, customerCanChange, formatDistance, openShift, staffSteps } from './index';
 
 describe('normalizeBdPhone', () => {
   it.each(['01711000001', '+8801711000001', '8801711000001', '01711-000 001', '০১৭১১০০০০০১', '1711000001', '008801711000001'])(
@@ -39,5 +39,29 @@ it('permissions and setup steps', () => {
   expect(can('manager', 'services.edit')).toBe(true);
   expect(can('manager', 'team.edit')).toBe(false);
   expect(can('barber', 'services.edit')).toBe(false);
-  expect(remainingSetup({ description: null, name_bn: 'x' }, 0)).toEqual(['services', 'description']);
+  expect(remainingSetup({ description: null, name_bn: 'x', cover_path: 'x', latitude: 23 }, 0, 1)).toEqual(['services', 'description']);
+});
+
+describe('hours past midnight', () => {
+  // Monday 28 December 2026, 6 PM to 2 AM. Dhaka 01:00 on Tuesday is 19:00 UTC on Monday.
+  const hours = [{ weekday: 1, is_closed: false, opens_at: '18:00:00', closes_at: '02:00:00' }];
+  it('stays open into the next day on the shift that started it', () => {
+    expect(openShift(hours, new Date('2026-12-28T11:59:00Z'))).toBeNull();
+    expect(openShift(hours, new Date('2026-12-28T12:00:00Z'))).toBe(1);
+    expect(openShift(hours, new Date('2026-12-28T19:00:00Z'))).toBe(1);
+    expect(openShift(hours, new Date('2026-12-28T20:00:00Z'))).toBeNull();
+    expect(openShift(hours, new Date('2026-12-27T19:00:00Z'))).toBeNull(); // early Monday belongs to Sunday
+  });
+});
+
+it('booking steps and dates', () => {
+  const today = '2026-12-28';
+  expect(staffSteps({ status: 'confirmed', business_date: today }, true, today)).toEqual(['in_service', 'no_show', 'cancelled']);
+  expect(staffSteps({ status: 'confirmed', business_date: '2026-12-29' }, false, today)).toEqual([]);
+  expect(staffSteps({ status: 'pending', business_date: today }, false, today)).toEqual([]);
+  expect(customerCanChange({ status: 'confirmed', starts_at: '2026-12-28T10:00:00Z' }, new Date('2026-12-28T10:00:00Z'))).toBe(false);
+  expect(customerCanChange({ status: 'confirmed', starts_at: null }, new Date())).toBe(true);
+  expect(addDays('2026-12-31', 1)).toBe('2027-01-01');
+  expect(formatDistance(0.42, 'en')).toBe('400 m');
+  expect(formatDistance(12.34, 'bn')).toBe('১২.৩ কিমি');
 });

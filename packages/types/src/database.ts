@@ -52,7 +52,7 @@ export type Database = {
           {
             foreignKeyName: "appointment_slots_salon_id_booking_id_fkey"
             columns: ["salon_id", "booking_id"]
-            isOneToOne: false
+            isOneToOne: true
             referencedRelation: "bookings"
             referencedColumns: ["salon_id", "id"]
           },
@@ -168,6 +168,36 @@ export type Database = {
           },
         ]
       }
+      barber_time_off: {
+        Row: {
+          barber_id: string
+          id: string
+          off_on: string
+          salon_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          barber_id: string
+          id?: string
+          off_on: string
+          salon_id: string
+        }
+        Update: {
+          barber_id?: string
+          id?: string
+          off_on?: string
+          salon_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "barber_time_off_salon_id_barber_id_fkey"
+            columns: ["salon_id", "barber_id"]
+            isOneToOne: false
+            referencedRelation: "barbers"
+            referencedColumns: ["salon_id", "id"]
+          },
+        ]
+      }
       barbers: {
         Row: {
           archived_at: string | null
@@ -209,6 +239,13 @@ export type Database = {
             columns: ["profile_id"]
             isOneToOne: false
             referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "barbers_salon_id_fkey"
+            columns: ["salon_id"]
+            isOneToOne: false
+            referencedRelation: "salon_cards"
             referencedColumns: ["id"]
           },
           {
@@ -276,10 +313,13 @@ export type Database = {
           customer_name: string
           customer_phone: string | null
           duration_minutes: number
+          finished_at: string | null
           id: string
+          idempotency_key: string | null
           mode: Database["public"]["Enums"]["booking_mode"]
           salon_id: string
           source: Database["public"]["Enums"]["booking_source"]
+          started_at: string | null
           status: Database["public"]["Enums"]["booking_status"]
           total_bdt: number
           updated_at: string
@@ -294,10 +334,13 @@ export type Database = {
           customer_name: string
           customer_phone?: string | null
           duration_minutes: number
+          finished_at?: string | null
           id?: string
+          idempotency_key?: string | null
           mode: Database["public"]["Enums"]["booking_mode"]
           salon_id: string
           source?: Database["public"]["Enums"]["booking_source"]
+          started_at?: string | null
           status?: Database["public"]["Enums"]["booking_status"]
           total_bdt: number
           updated_at?: string
@@ -311,10 +354,13 @@ export type Database = {
           customer_name?: string
           customer_phone?: string | null
           duration_minutes?: number
+          finished_at?: string | null
           id?: string
+          idempotency_key?: string | null
           mode?: Database["public"]["Enums"]["booking_mode"]
           salon_id?: string
           source?: Database["public"]["Enums"]["booking_source"]
+          started_at?: string | null
           status?: Database["public"]["Enums"]["booking_status"]
           total_bdt?: number
           updated_at?: string
@@ -333,6 +379,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "barbers"
             referencedColumns: ["salon_id", "id"]
+          },
+          {
+            foreignKeyName: "bookings_salon_id_fkey"
+            columns: ["salon_id"]
+            isOneToOne: false
+            referencedRelation: "salon_cards"
+            referencedColumns: ["id"]
           },
           {
             foreignKeyName: "bookings_salon_id_fkey"
@@ -367,6 +420,13 @@ export type Database = {
           weekday?: number
         }
         Relationships: [
+          {
+            foreignKeyName: "business_hours_salon_id_fkey"
+            columns: ["salon_id"]
+            isOneToOne: false
+            referencedRelation: "salon_cards"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "business_hours_salon_id_fkey"
             columns: ["salon_id"]
@@ -424,6 +484,13 @@ export type Database = {
             columns: ["customer_id"]
             isOneToOne: false
             referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "complaints_salon_id_fkey"
+            columns: ["salon_id"]
+            isOneToOne: false
+            referencedRelation: "salon_cards"
             referencedColumns: ["id"]
           },
           {
@@ -513,6 +580,13 @@ export type Database = {
             foreignKeyName: "favorites_salon_id_fkey"
             columns: ["salon_id"]
             isOneToOne: false
+            referencedRelation: "salon_cards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "favorites_salon_id_fkey"
+            columns: ["salon_id"]
+            isOneToOne: false
             referencedRelation: "salons"
             referencedColumns: ["id"]
           },
@@ -553,6 +627,13 @@ export type Database = {
             columns: ["profile_id"]
             isOneToOne: false
             referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notifications_salon_id_fkey"
+            columns: ["salon_id"]
+            isOneToOne: false
+            referencedRelation: "salon_cards"
             referencedColumns: ["id"]
           },
           {
@@ -704,6 +785,13 @@ export type Database = {
             foreignKeyName: "queue_events_salon_id_fkey"
             columns: ["salon_id"]
             isOneToOne: false
+            referencedRelation: "salon_cards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "queue_events_salon_id_fkey"
+            columns: ["salon_id"]
+            isOneToOne: false
             referencedRelation: "salons"
             referencedColumns: ["id"]
           },
@@ -761,7 +849,7 @@ export type Database = {
           {
             foreignKeyName: "queue_tickets_salon_id_booking_id_fkey"
             columns: ["salon_id", "booking_id"]
-            isOneToOne: false
+            isOneToOne: true
             referencedRelation: "bookings"
             referencedColumns: ["salon_id", "id"]
           },
@@ -896,6 +984,13 @@ export type Database = {
             foreignKeyName: "salon_closures_salon_id_fkey"
             columns: ["salon_id"]
             isOneToOne: false
+            referencedRelation: "salon_cards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "salon_closures_salon_id_fkey"
+            columns: ["salon_id"]
+            isOneToOne: false
             referencedRelation: "salons"
             referencedColumns: ["id"]
           },
@@ -945,6 +1040,13 @@ export type Database = {
             foreignKeyName: "salon_invitations_salon_id_fkey"
             columns: ["salon_id"]
             isOneToOne: false
+            referencedRelation: "salon_cards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "salon_invitations_salon_id_fkey"
+            columns: ["salon_id"]
+            isOneToOne: false
             referencedRelation: "salons"
             referencedColumns: ["id"]
           },
@@ -982,6 +1084,13 @@ export type Database = {
             columns: ["profile_id"]
             isOneToOne: false
             referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "salon_members_salon_id_fkey"
+            columns: ["salon_id"]
+            isOneToOne: false
+            referencedRelation: "salon_cards"
             referencedColumns: ["id"]
           },
           {
@@ -1034,6 +1143,13 @@ export type Database = {
             foreignKeyName: "salon_subscriptions_salon_id_fkey"
             columns: ["salon_id"]
             isOneToOne: false
+            referencedRelation: "salon_cards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "salon_subscriptions_salon_id_fkey"
+            columns: ["salon_id"]
+            isOneToOne: false
             referencedRelation: "salons"
             referencedColumns: ["id"]
           },
@@ -1080,6 +1196,13 @@ export type Database = {
             foreignKeyName: "salon_verifications_salon_id_fkey"
             columns: ["salon_id"]
             isOneToOne: true
+            referencedRelation: "salon_cards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "salon_verifications_salon_id_fkey"
+            columns: ["salon_id"]
+            isOneToOne: true
             referencedRelation: "salons"
             referencedColumns: ["id"]
           },
@@ -1091,6 +1214,7 @@ export type Database = {
           area: string
           audience: Database["public"]["Enums"]["salon_audience"]
           auto_confirm_appointments: boolean
+          cover_path: string | null
           created_at: string
           description: string | null
           district_id: number
@@ -1111,6 +1235,7 @@ export type Database = {
           area: string
           audience?: Database["public"]["Enums"]["salon_audience"]
           auto_confirm_appointments?: boolean
+          cover_path?: string | null
           created_at?: string
           description?: string | null
           district_id: number
@@ -1130,6 +1255,7 @@ export type Database = {
           area?: string
           audience?: Database["public"]["Enums"]["salon_audience"]
           auto_confirm_appointments?: boolean
+          cover_path?: string | null
           created_at?: string
           description?: string | null
           district_id?: number
@@ -1200,6 +1326,13 @@ export type Database = {
             foreignKeyName: "services_salon_id_fkey"
             columns: ["salon_id"]
             isOneToOne: false
+            referencedRelation: "salon_cards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "services_salon_id_fkey"
+            columns: ["salon_id"]
+            isOneToOne: false
             referencedRelation: "salons"
             referencedColumns: ["id"]
           },
@@ -1232,13 +1365,91 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      salon_cards: {
+        Row: {
+          area: string | null
+          audience: Database["public"]["Enums"]["salon_audience"] | null
+          cover_path: string | null
+          created_at: string | null
+          description: string | null
+          district_id: number | null
+          district_name: string | null
+          district_name_bn: string | null
+          id: string | null
+          is_open: boolean | null
+          latitude: number | null
+          longitude: number | null
+          min_price: number | null
+          name: string | null
+          name_bn: string | null
+          slug: string | null
+        }
+        ComputedFields: never
+        Relationships: [
+          {
+            foreignKeyName: "salons_district_id_fkey"
+            columns: ["district_id"]
+            isOneToOne: false
+            referencedRelation: "districts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Functions: {
       accept_invitation: { Args: { p_invitation_id: string }; Returns: string }
+      cancel_booking: {
+        Args: { p_booking_id: string; p_reason?: string }
+        Returns: undefined
+      }
       consume_rate_limit: {
         Args: { p_key: string; p_max: number; p_window_seconds: number }
         Returns: boolean
+      }
+      create_booking: {
+        Args: {
+          p_barber_id?: string
+          p_date?: string
+          p_guest_name?: string
+          p_key: string
+          p_mode: Database["public"]["Enums"]["booking_mode"]
+          p_salon_id: string
+          p_service_ids: string[]
+          p_starts_at?: string
+        }
+        Returns: string
+      }
+      get_available_slots: {
+        Args: {
+          p_barber_id?: string
+          p_date: string
+          p_salon_id: string
+          p_service_ids: string[]
+        }
+        Returns: {
+          starts_at: string
+        }[]
+      }
+      get_barber_options: {
+        Args: { p_salon_id: string; p_service_ids: string[] }
+        Returns: {
+          barber_id: string
+          bio: string
+          display_name: string
+          serial_starts_at: string
+          serial_state: string
+          waiting: number
+        }[]
+      }
+      get_ticket: {
+        Args: { p_booking_id: string }
+        Returns: {
+          ahead: number
+          expected_at: string
+          now_serving: number
+          serial_number: number
+          status: Database["public"]["Enums"]["ticket_status"]
+        }[]
       }
       my_invitations: {
         Args: Record<PropertyKey, never>
@@ -1267,6 +1478,7 @@ export type Database = {
           area: string
           audience: Database["public"]["Enums"]["salon_audience"]
           auto_confirm_appointments: boolean
+          cover_path: string | null
           created_at: string
           description: string | null
           district_id: number
@@ -1288,6 +1500,10 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      reschedule_booking: {
+        Args: { p_booking_id: string; p_date: string; p_starts_at: string }
+        Returns: undefined
+      }
       resubmit_salon: {
         Args: { p_salon_id: string }
         Returns: {
@@ -1295,6 +1511,7 @@ export type Database = {
           area: string
           audience: Database["public"]["Enums"]["salon_audience"]
           auto_confirm_appointments: boolean
+          cover_path: string | null
           created_at: string
           description: string | null
           district_id: number
@@ -1327,6 +1544,7 @@ export type Database = {
           area: string
           audience: Database["public"]["Enums"]["salon_audience"]
           auto_confirm_appointments: boolean
+          cover_path: string | null
           created_at: string
           description: string | null
           district_id: number
@@ -1348,8 +1566,60 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      salon_business_date: { Args: { p_salon_id: string }; Returns: string }
+      salons_by_id: {
+        Args: { p_ids: string[] }
+        Returns: Database["public"]["CompositeTypes"]["salon_card"][]
+        SetofOptions: {
+          from: "*"
+          to: "salon_card"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
+      save_barber: {
+        Args: {
+          p_barber_id: string
+          p_bio: string
+          p_display_name: string
+          p_profile_id: string
+          p_salon_id: string
+          p_service_ids: string[]
+          p_shifts: Json
+        }
+        Returns: string
+      }
+      search_salons: {
+        Args: {
+          p_audience?: Database["public"]["Enums"]["salon_audience"]
+          p_district_id?: number
+          p_lat?: number
+          p_lng?: number
+          p_offset?: number
+          p_open_now?: boolean
+          p_query?: string
+        }
+        Returns: Database["public"]["CompositeTypes"]["salon_card"][]
+        SetofOptions: {
+          from: "*"
+          to: "salon_card"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
+      set_booking_status: {
+        Args: {
+          p_booking_id: string
+          p_status: Database["public"]["Enums"]["booking_status"]
+        }
+        Returns: undefined
+      }
       set_business_hours: {
         Args: { p_hours: Json; p_salon_id: string }
+        Returns: undefined
+      }
+      set_queue_paused: {
+        Args: { p_barber_id: string; p_paused: boolean }
         Returns: undefined
       }
     }
@@ -1383,7 +1653,21 @@ export type Database = {
         | "cancelled"
     }
     CompositeTypes: {
-      [_ in never]: never
+      salon_card: {
+        id: string | null
+        slug: string | null
+        name: string | null
+        name_bn: string | null
+        description: string | null
+        audience: Database["public"]["Enums"]["salon_audience"] | null
+        area: string | null
+        cover_path: string | null
+        district_name: string | null
+        district_name_bn: string | null
+        min_price: number | null
+        is_open: boolean | null
+        distance_km: number | null
+      }
     }
   }
 }

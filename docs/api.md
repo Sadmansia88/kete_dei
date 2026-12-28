@@ -21,15 +21,25 @@ Success: `{ "ok": true, "data": … }`. Failure: `{ "ok": false, "error": { "cod
 | POST /auth/update-password | signed in | Changes the password and signs out other devices |
 | GET, PATCH /me | signed in | Profile and salon roles |
 | POST /invitations/:id/accept | invited email | Joins a salon |
-| GET /salons | anyone | Verified salons |
+| GET /salons?q=&district=&audience=&open=1&lat=&lng=&offset= | anyone | Search, 20 at a time |
+| POST /bookings | signed in | Takes a live serial or an appointment; send a new `key` (UUID) per booking and reuse it on retry |
+| POST /bookings/:id/cancel, /reschedule | the customer, or the salon's desk | Cancels with an optional reason; moves an appointment |
+| POST /bookings/:id/status | desk, or the barber for their own | `confirmed`, `in_service`, `completed`, `no_show` |
+| POST /barbers/:id/queue | desk, or that barber | Pauses or reopens today's serials |
+| PUT, DELETE /favourites/:salonId | signed in | Saves or removes a salon |
 | POST /salons | signed in | Registers a salon |
 | PATCH /salons/:id | owner, manager | Edits the public profile |
 | PATCH, POST /salons/:id/verification | owner | Edits verification details; sends a rejected salon back |
 | PUT /salons/:id/hours | owner, manager | Saves all seven days |
+| POST /salons/:id/barbers; PUT, PATCH, DELETE /salons/:id/barbers/:id | owner, manager | Adds, edits, shows or hides, archives a barber |
+| POST, DELETE /salons/:id/barbers/:id/time-off | owner, manager | A barber's day off |
+| POST, DELETE /salons/:id/closures | owner, manager | Holidays (`/:id` to remove) |
+| PATCH /salons/:id/settings; PUT /salons/:id/location | owner, manager | Automatic confirmation; map position |
+| PUT, DELETE /salons/:id/photo | owner, manager | Cover photo: raw JPEG or WebP body, up to 4 MB |
 | POST /salons/:id/services | owner, manager | Adds a service |
 | PUT, PATCH, DELETE /salons/:id/services/:id | owner, manager | Edits, shows or hides, archives |
 | POST, DELETE /salons/:id/invitations | owner | Invites staff, withdraws an invitation (`/:id`) |
 | PATCH, DELETE /salons/:id/members/:id | owner | Changes a role, removes a person |
 | POST /admin/salons/:id/review | super admin | `approved`, `rejected` or `suspended`; the last two need a reason |
 
-Limits: sign-in 30 per IP and 10 per email in 15 minutes; sign-up 10 per IP per hour; other writes 60 per minute per user.
+Limits: sign-in 30 per IP and 10 per email in 15 minutes; sign-up 10 per IP per hour; bookings 20 per hour per user; other writes 60 per minute per user.

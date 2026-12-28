@@ -30,6 +30,20 @@ export const formatDate = (iso: string, locale: Locale) =>
   new Intl.DateTimeFormat(locale === 'bn' ? 'bn-BD' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Dhaka' })
     .format(new Date(iso));
 
+/** A moment as Dhaka wall-clock time: "3:30 PM". */
+export const formatTime = (iso: string, locale: Locale) =>
+  new Intl.DateTimeFormat(locale === 'bn' ? 'bn-BD' : 'en-US', { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'Asia/Dhaka' }).format(new Date(iso));
+
+/** A calendar date ("2026-12-28"), which has no time zone of its own. */
+export const formatDay = (date: string, locale: Locale, style: 'long' | 'short' = 'long') =>
+  new Intl.DateTimeFormat(locale === 'bn' ? 'bn-BD' : 'en-GB', {
+    weekday: style === 'long' ? 'long' : 'short', day: 'numeric', month: style === 'long' ? 'long' : 'short', timeZone: 'UTC',
+  }).format(new Date(`${date}T00:00:00Z`));
+
+export const formatDistance = (km: number, locale: Locale) =>
+  km < 1 ? `${formatNumber(Math.max(100, Math.round(km * 10) * 100), locale)} ${locale === 'bn' ? 'মিটার' : 'm'}`
+         : `${formatNumber(Math.round(km * 10) / 10, locale)} ${locale === 'bn' ? 'কিমি' : 'km'}`;
+
 /** Picks the Bangla name when the reader uses Bangla and one exists. */
 export const localName = (item: { name: string; name_bn?: string | null }, locale: Locale) =>
   locale === 'bn' && item.name_bn ? item.name_bn : item.name;

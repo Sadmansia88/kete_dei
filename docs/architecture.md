@@ -17,7 +17,8 @@ flowchart TD
 3. **The secret key does one job.** `serviceClient()` is used only by the rate limiter.
 4. **Shared rules live in packages.** Web and mobile use the same Zod schemas, phone and money formatting, translations, API client and colours.
 5. **Errors are codes.** The API returns `{ ok: false, error: { code, fields } }`; each app translates the code.
-6. **Text colours differ from the brand palette.** #C9A66B on ivory has 2.0:1 contrast, so gold is a fill. `gold-ink` and `muted` are darker shades that pass 4.5:1.
+6. **The booking steps live in the address.** Back, refresh and signing in half-way all keep the customer's choices.
+7. **Text colours differ from the brand palette.** #C9A66B on ivory has 2.0:1 contrast, so gold is a fill. `gold-ink` and `muted` are darker shades that pass 4.5:1.
 
 ## Sessions and roles
 

@@ -1,58 +1,16 @@
-import { expect, test, type Browser, type Page } from '@playwright/test';
-import pg from 'pg';
+import { expect, test, type Page } from '@playwright/test';
+import { db, emailLink, fresh, phone, register, run, signIn, toast } from './helpers';
 
-const DATABASE_URL = process.env.DATABASE_URL ?? 'postgresql://postgres:postgres@127.0.0.1:54322/postgres';
-const MAILBOX = 'http://127.0.0.1:54324'; // Mailpit, started by the Supabase CLI
-const PASSWORD = 'a-long-password-1';
-const run = Date.now();
-const db = new pg.Pool({ connectionString: DATABASE_URL });
 const salonName = `Kobi Hair Studio ${run}`;
 
 test.describe.configure({ mode: 'serial' });
 let owner: Page, admin: Page, staff: Page, visitor: Page;
 let businessUrl: string, publicUrl: string;
 
-const fresh = async (browser: Browser) => (await browser.newContext()).newPage();
-const toast = (page: Page, text: string) => expect(page.getByText(text).last()).toBeVisible();
-
-async function emailLink(to: string, path: string) {
-  let link: string | undefined;
-  await expect.poll(async () => {
-    const { messages } = await (await fetch(`${MAILBOX}/api/v1/search?query=${encodeURIComponent(`to:"${to}"`)}`)).json();
-    for (const { ID } of messages) {
-      const { HTML } = await (await fetch(`${MAILBOX}/api/v1/message/${ID}`)).json();
-      const found = /href="([^"]+)"/.exec(HTML)?.[1]?.replaceAll('&amp;', '&');
-      if (found?.includes(path)) { link = found; return true; }
-    }
-    return false;
-  }).toBe(true);
-  return link!;
-}
-
-async function register(page: Page, name: string, email: string, phone: string) {
-  await page.goto('/register');
-  await page.getByLabel('Full name').fill(name);
-  await page.getByLabel('Email').fill(email);
-  await page.getByLabel('Mobile number').fill(phone);
-  await page.getByLabel('Password').fill(PASSWORD);
-  await page.getByRole('button', { name: 'Create account' }).click();
-  await expect(page.getByRole('heading', { name: 'Check your email' })).toBeVisible();
-  await page.goto(await emailLink(email, 'type=email'));
-  await expect(page.getByRole('heading', { name: 'Your account' })).toBeVisible();
-}
-async function signIn(page: Page, email: string, password: string) {
-  await page.goto('/login');
-  await page.getByLabel('Email').fill(email);
-  await page.getByLabel('Password').fill(password);
-  await page.getByRole('button', { name: 'Sign in' }).click();
-}
-const phone = (n: number) => `019${String((run + n) % 1e8).padStart(8, '0')}`;
-
 test.beforeAll(async ({ browser }) => {
   await db.query('truncate private.rate_limits');
   [owner, admin, staff, visitor] = await Promise.all([fresh(browser), fresh(browser), fresh(browser), fresh(browser)]);
 });
-test.afterAll(() => db.end());
 
 test('a new owner registers, confirms by email and is asked to fix mistakes', async () => {
   await owner.goto('/business/new');
@@ -122,15 +80,16 @@ test('the owner adds, edits, hides and deletes services', async () => {
 test('opening hours save together and refuse nonsense', async () => {
   await owner.goto(`${businessUrl}/hours`);
   await owner.getByRole('checkbox', { name: 'Friday: Open' }).uncheck();
-  await owner.getByLabel('Sunday: Closes').fill('08:00');
+  await owner.getByLabel('Sunday: Closes').fill('10:00');
   await owner.getByRole('button', { name: 'Save changes' }).click();
-  await expect(owner.getByText('Closing time must be after opening time')).toBeVisible();
-  await owner.getByLabel('Sunday: Closes').fill('22:30');
+  await expect(owner.getByText('Opening and closing times must differ')).toBeVisible();
+  await owner.getByLabel('Sunday: Closes').fill('01:30');
   await owner.getByRole('button', { name: 'Save changes' }).click();
   await toast(owner, 'Changes saved');
   await owner.reload();
   await expect(owner.getByRole('checkbox', { name: 'Friday: Open' })).not.toBeChecked();
-  await expect(owner.getByLabel('Sunday: Closes')).toHaveValue('22:30');
+  await expect(owner.getByLabel('Sunday: Closes')).toHaveValue('01:30');
+  await expect(owner.getByText('next day')).toHaveCount(1);
 });
 
 test('the admin rejects with a reason, the owner resends, the admin approves', async () => {

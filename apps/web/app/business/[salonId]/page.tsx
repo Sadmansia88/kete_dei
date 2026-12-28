@@ -3,20 +3,21 @@ import { ChevronRight } from 'lucide-react';
 import { can, formatNumber, remainingSetup } from '@ketedei/business-logic';
 import { getI18n } from '@/lib/i18n';
 import { must, mustSucceed } from '@/lib/api/errors';
-import { getMySalon, listSalonServices } from '@/services/salons';
+import { getMySalon, listBarbers, listSalonServices } from '@/services/salons';
 import { ResubmitButton } from './resubmit';
 
 export default async function OverviewPage({ params }: { params: Promise<{ salonId: string }> }) {
   const [{ t, locale }, { db, salon, role }] = await Promise.all([getI18n(), getMySalon((await params).salonId)]);
   const owner = can(role, 'verification.view');
-  const [services, members, verification] = await Promise.all([
+  const [services, barbers, members, verification] = await Promise.all([
     listSalonServices(db, salon.id),
+    listBarbers(db, salon.id),
     db.from('salon_members').select('id').eq('salon_id', salon.id).then(must),
     owner ? db.from('salon_verifications').select('decision_reason').eq('salon_id', salon.id).maybeSingle() : null,
   ]);
   if (verification) mustSucceed(verification);
   const active = services.filter((s) => s.is_active).length;
-  const steps = remainingSetup(salon, active);
+  const steps = remainingSetup(salon, active, barbers.filter((b) => b.is_active).length);
   const reason = verification?.data?.decision_reason;
 
   return (
@@ -43,7 +44,7 @@ export default async function OverviewPage({ params }: { params: Promise<{ salon
             <ul>
               {steps.map((step) => (
                 <li key={step} className="border-b border-line">
-                  <Link href={`/business/${salon.id}/${step === 'services' ? 'services' : 'profile'}`} className="flex items-center justify-between py-3.5 font-medium hover:underline">
+                  <Link href={`/business/${salon.id}/${step === 'services' || step === 'barbers' ? step : 'profile'}`} className="flex items-center justify-between py-3.5 font-medium hover:underline">
                     {t(`biz.setup.${step}`)} <ChevronRight className="size-4" aria-hidden />
                   </Link>
                 </li>

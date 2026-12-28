@@ -14,7 +14,10 @@ export default async function AccountPage() {
   const [{ t, locale }, { profile, user }, { salons, invitations }] = await Promise.all([getI18n(), requireProfile(), getMyWork()]);
   return (
     <div className="grid gap-12 py-12">
-      <h1 className="text-4xl">{t('account.title')}</h1>
+      <div className="grid gap-3">
+        <h1 className="text-4xl">{t('account.title')}</h1>
+        <p className="flex gap-5"><Link href="/bookings" className="underline">{t('nav.bookings')}</Link><Link href="/favourites" className="underline">{t('nav.favourites')}</Link></p>
+      </div>
       <div className="grid gap-12 lg:grid-cols-2">
         <section className="grid content-start gap-5">
           <h2 className="border-b border-line pb-3 text-2xl">{t('account.details')}</h2>

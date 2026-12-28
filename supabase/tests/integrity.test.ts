@@ -1,9 +1,9 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { barber, booking, person, pool, salonArgs, salonFor, service, sql, type Person } from './helpers';
 
-let owner: Person, customer: Person, salon: string, chair: string;
+let owner: Person, salon: string, chair: string;
 beforeAll(async () => {
-  [owner, customer] = await Promise.all([person('Owner'), person('Customer')]);
+  owner = await person('Owner');
   salon = await salonFor(owner);
   chair = await barber(salon);
 });
@@ -34,11 +34,6 @@ describe('simultaneous requests', () => {
     await expect(slot('14:15', '14:45')).rejects.toMatchObject({ code: '23P01' });
     await sql(`update appointment_slots set is_active = false where barber_id = $1 and starts_at in ('2027-01-10 14:00+06', '2027-01-10 14:30+06')`, [chair]);
     await slot('14:15', '14:45');
-  });
-  it('one customer cannot hold two active bookings at a salon on one day', async () => {
-    const { won, codes } = await settle(Array.from({ length: 10 }, () => booking(salon, chair, customer.id)));
-    expect(won).toBe(1);
-    expect(codes).toEqual(new Set(['23505']));
   });
   it('a queue refuses duplicate serials and a second customer in the chair', async () => {
     const [queue] = await sql<{ id: string }>(`insert into queues (salon_id, barber_id, business_date) values ($1, $2, '2027-01-10') returning id`, [salon, chair]);

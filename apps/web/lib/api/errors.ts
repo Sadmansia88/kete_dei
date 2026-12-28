@@ -8,11 +8,16 @@ export class ApiFailure extends Error {
 
 const RAISED: Record<string, number> = {
   last_owner: 409, too_many_pending_salons: 409, invalid_transition: 409, invitation_invalid: 409,
+  service_unavailable: 409, too_long: 409, phone_required: 409, slot_taken: 409, serial_unavailable: 409, too_many_active: 409,
+  booking_locked: 409, chair_busy: 409, has_bookings: 409, not_a_member: 409,
 };
 const UNIQUE: [string, string][] = [
   ['services_name_idx', 'service_name_taken'],
   ['salon_invitations_open_idx', 'already_invited'],
   ['profiles_phone_key', 'phone_taken'],
+  ['barbers_salon_id_profile_id_key', 'member_linked'],
+  ['salon_closures_salon_id_closed_on_key', 'already_added'],
+  ['barber_time_off_barber_id_off_on_key', 'already_added'],
 ];
 const AUTH: Record<string, [string, number]> = {
   invalid_credentials: ['bad_credentials', 401],

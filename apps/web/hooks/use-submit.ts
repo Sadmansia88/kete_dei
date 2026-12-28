@@ -15,6 +15,7 @@ type Request<T> = {
   body?: unknown;
   success?: string;
   onSuccess?: (data: T) => void;
+  onError?: (code: string) => void;
 };
 
 /** Sends one request at a time, keeps the server's field errors, and refreshes the page's data on success. */
@@ -24,7 +25,7 @@ export function useSubmit<T = unknown>() {
   const [pending, setPending] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
-  async function submit({ method, path, body, success, onSuccess }: Request<T>) {
+  async function submit({ method, path, body, success, onSuccess, onError }: Request<T>) {
     if (pending) return;
     setPending(true);
     setErrors({});
@@ -33,6 +34,7 @@ export function useSubmit<T = unknown>() {
     if (!result.ok) {
       setErrors(result.error.fields ?? {});
       toast.error(errorText(t, result.error.code));
+      onError?.(result.error.code);
       return;
     }
     if (success) toast.success(success);

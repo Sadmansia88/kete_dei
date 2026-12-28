@@ -1,6 +1,6 @@
 # Database
 
-Six migrations in `supabase/migrations`, run in order. 27 public tables, all with Row Level Security.
+Seven migrations in `supabase/migrations`, run in order. 28 public tables, all with Row Level Security.
 
 ## Rules the database itself enforces
 
@@ -9,13 +9,23 @@ Six migrations in `supabase/migrations`, run in order. 27 public tables, all wit
 | A barber cannot have overlapping appointments | Exclusion constraint on `appointment_slots` (barber, time range) |
 | A serial number is unique in its queue | Unique (`queue_id`, `serial_number`) |
 | One customer in the chair per queue | Partial unique index where status is `serving` |
-| One active booking per customer, salon and day | Partial unique index on `bookings` |
+| A double tap books once | Unique (`customer_id`, `idempotency_key`) on `bookings` |
+| At most five active bookings per customer, salon and day | Checked inside `create_booking` under the salon-day lock |
+| One customer in the chair per barber | Partial unique index where status is `in_service` |
+| A holiday, day off or removed barber cannot strand booked customers | `protect_bookings` triggers |
 | One salon's barber, service or booking cannot be linked to another's | Composite foreign keys that include `salon_id` |
 | A gateway payment cannot be `paid` without a reference and a verification time | Check constraint on `payments` |
 | A salon always has an owner | Trigger on `salon_members` |
 | Roles, salon status, bookings and payments cannot be written directly | No column or table grants; only functions change them |
 
-`queues.last_serial` is the counter. Phase 2 allocates a serial by locking that row, adding one and inserting the ticket in the same transaction. Cancelled tickets keep their number.
+## The booking engine
+
+- **Business date.** A closing time earlier than the opening time means the next day. A booking at 12:30 AM belongs to the date the shop opened on. `private.business_date(salon)` answers "which day is it for this shop now?".
+- **One lock per salon day.** Every change to a salon's day (book, cancel, move, start, finish, pause, holiday) takes the same advisory lock, so two requests never decide from the same stale picture.
+- **Serials.** `create_booking` updates `queues.last_serial` in the same transaction that inserts the ticket. The row lock makes numbers unique and gap-free. A cancelled ticket keeps its number.
+- **Appointments.** Free times are calculated from salon hours, holidays, shifts, breaks, days off, existing appointments and, for today, the live queue. The exclusion constraint is the last guard.
+- **Waiting time.** `private.queue_plan` walks the barber's day: the time left on the current customer, then each waiting customer in order, stepping over breaks and reserved appointments that do not leave enough room. If a service overruns, it assumes five more minutes.
+- **Defaults.** A barber with no saved services does all of them. A barber with no saved shifts works whenever the salon is open.
 
 ## Who can read what
 
@@ -38,6 +48,7 @@ erDiagram
   barbers ||--o{ appointment_slots : "barber_id, salon_id"
   barbers ||--o{ barber_services : "barber_id, salon_id"
   barbers ||--o{ barber_shifts : "barber_id, salon_id"
+  barbers ||--o{ barber_time_off : "barber_id, salon_id"
   barbers ||--o{ bookings : "barber_id, salon_id"
   barbers ||--o{ queues : "barber_id, salon_id"
   bookings ||--o| appointment_slots : "booking_id, salon_id"
@@ -113,6 +124,12 @@ erDiagram
     time break_start
     time break_end
   }
+  barber_time_off {
+    uuid id PK
+    uuid salon_id FK
+    uuid barber_id FK
+    date off_on
+  }
   barbers {
     uuid id PK
     uuid salon_id FK
@@ -149,6 +166,9 @@ erDiagram
     text cancel_reason
     timestamptz created_at
     timestamptz updated_at
+    uuid idempotency_key
+    timestamptz started_at
+    timestamptz finished_at
   }
   business_hours {
     uuid salon_id PK, FK
@@ -320,6 +340,7 @@ erDiagram
     boolean auto_confirm_appointments
     timestamptz created_at
     timestamptz updated_at
+    text cover_path
   }
   services {
     uuid id PK

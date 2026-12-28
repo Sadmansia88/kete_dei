@@ -4,6 +4,8 @@ import type { SalonRole } from '@ketedei/types';
 const RULES = {
   'salon.edit': ['owner', 'manager'],
   'services.edit': ['owner', 'manager'],
+  'barbers.edit': ['owner', 'manager'],
+  'bookings.desk': ['owner', 'manager', 'receptionist'],
   'team.edit': ['owner'],
   'verification.view': ['owner'],
 } as const satisfies Record<string, readonly SalonRole[]>;

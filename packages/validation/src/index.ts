@@ -54,7 +54,7 @@ export const serviceVisibilitySchema = z.object({ is_active: z.boolean() });
 const clock = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d(:00)?$/, 'time');
 const day = z
   .object({ weekday: z.number().int().min(0).max(6), is_closed: z.boolean(), opens_at: clock.nullable(), closes_at: clock.nullable() })
-  .refine((d) => d.is_closed || (d.opens_at && d.closes_at && d.closes_at > d.opens_at), { message: 'hours', path: ['closes_at'] });
+  .refine((d) => d.is_closed || (d.opens_at && d.closes_at && d.closes_at.slice(0, 5) !== d.opens_at.slice(0, 5)), { message: 'hours', path: ['closes_at'] });
 export const hoursSchema = z.object({
   hours: z.array(day).length(7, 'required').refine((d) => new Set(d.map((x) => x.weekday)).size === 7, 'required'),
 });
@@ -66,6 +66,65 @@ export const memberRoleSchema = z.object({ role: staffRole });
 export const reviewSalonSchema = z
   .object({ decision: z.enum(['approved', 'rejected', 'suspended']), reason: optionalText(500) })
   .refine((v) => v.decision === 'approved' || v.reason, { message: 'required', path: ['reason'] });
+
+const isoDate = z.iso.date('date');
+const ids = (max: number) => z.array(uuid).max(max, 'too_long').refine((v) => new Set(v).size === v.length, 'invalid');
+
+export const bookingSchema = z
+  .object({
+    key: uuid,
+    salon_id: uuid,
+    service_ids: ids(5).min(1, 'required'),
+    mode: z.enum(['live_serial', 'appointment']),
+    barber_id: uuid.nullish(),
+    date: isoDate.nullish(),
+    starts_at: z.iso.datetime({ offset: true }).nullish(),
+    guest_name: optionalText(80),
+  })
+  .refine((b) => b.mode === 'live_serial' || (b.date && b.starts_at), { message: 'required', path: ['starts_at'] });
+export const rescheduleSchema = z.object({ date: isoDate, starts_at: z.iso.datetime({ offset: true }) });
+export const cancelSchema = z.object({ reason: optionalText(300) });
+export const bookingStatusSchema = z.object({ status: z.enum(['confirmed', 'in_service', 'completed', 'no_show']) });
+export const queuePauseSchema = z.object({ paused: z.boolean() });
+
+const minutesFrom = (a: string, b: string) => {
+  const m = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
+  return (m(b) - m(a) + 1440) % 1440;
+};
+const shift = z
+  .object({ weekday: z.number().int().min(0).max(6), starts_at: clock, ends_at: clock, break_start: clock.nullable(), break_end: clock.nullable() })
+  .refine((s) => minutesFrom(s.starts_at, s.ends_at) > 0, { message: 'hours', path: ['ends_at'] })
+  .refine((s) => {
+    if (!s.break_start && !s.break_end) return true;
+    if (!s.break_start || !s.break_end) return false;
+    const [from, to] = [minutesFrom(s.starts_at, s.break_start), minutesFrom(s.starts_at, s.break_end)];
+    return from < to && to <= minutesFrom(s.starts_at, s.ends_at);
+  }, { message: 'break', path: ['break_end'] });
+export const barberSchema = z.object({
+  display_name: text(2, 80),
+  bio: optionalText(500),
+  profile_id: uuid.nullable(),
+  service_ids: ids(200),
+  shifts: z.array(shift).max(7),
+});
+export const barberVisibilitySchema = z.object({ is_active: z.boolean() });
+export const closureSchema = z.object({ closed_on: isoDate, reason: optionalText(120) });
+export const timeOffSchema = z.object({ off_on: isoDate });
+export const salonSettingsSchema = z.object({ auto_confirm_appointments: z.boolean() });
+export const locationSchema = z.object({ latitude: z.number().min(20, 'location').max(27, 'location'), longitude: z.number().min(88, 'location').max(93, 'location') });
+
+/** Search arrives in the address bar, so a bad value is ignored instead of refused. */
+const coordinate = (min: number, max: number) => z.coerce.number().min(min).max(max).optional().catch(undefined);
+export const salonSearchSchema = z.object({
+  q: z.string().trim().max(80).optional().catch(undefined),
+  district: z.coerce.number().int().min(1).max(64).optional().catch(undefined),
+  audience: z.enum(['men', 'women', 'unisex']).optional().catch(undefined),
+  open: z.literal('1').optional().catch(undefined),
+  lat: coordinate(-90, 90),
+  lng: coordinate(-180, 180),
+  offset: z.coerce.number().int().min(0).max(10_000).default(0).catch(0),
+});
+export type SalonSearch = z.output<typeof salonSearchSchema>;
 
 export type SignUpInput = z.input<typeof signUpSchema>;
 export type ServiceInput = z.output<typeof serviceSchema>;

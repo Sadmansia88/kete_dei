@@ -1,15 +1,16 @@
 import Link from 'next/link';
 import { localName } from '@ketedei/business-logic';
 import { buttonVariants } from '@/components/ui/button';
+import { SalonList } from '@/components/salon-list';
 import { EmptyState } from '@/components/ui/empty-state';
 import { PriceList } from '@/components/price-list';
 import { getI18n } from '@/lib/i18n';
 import { userClient } from '@/lib/supabase';
-import { getSalonBySlug, listPublicSalons } from '@/services/salons';
+import { getSalonBySlug, searchSalons } from '@/services/salons';
 
 export default async function HomePage() {
   const [{ t, locale }, db] = await Promise.all([getI18n(), userClient()]);
-  const salons = await listPublicSalons(db);
+  const { salons } = await searchSalons(db, { offset: 0 });
   // The board in the hero is a real salon's price list, or it is not shown.
   const featured = salons[0] ? await getSalonBySlug(salons[0].slug) : null;
   const board = featured && featured.services.length > 0 ? featured : null;
@@ -24,7 +25,7 @@ export default async function HomePage() {
           </h1>
           <p className="max-w-[46ch] text-lg text-muted">{t('home.lead')}</p>
           <div className="flex flex-wrap gap-3">
-            <a href="#salons" className={buttonVariants()}>{t('home.browse')}</a>
+            <Link href="/salons" className={buttonVariants()}>{t('home.browse')}</Link>
             <Link href="/business/new" className={buttonVariants({ variant: 'outline' })}>{t('home.register')}</Link>
           </div>
         </div>
@@ -46,17 +47,7 @@ export default async function HomePage() {
         {salons.length === 0 ? (
           <EmptyState title={t('home.salons.empty.title')} body={t('home.salons.empty.body')} />
         ) : (
-          <ul className="grid gap-x-10 md:grid-cols-2">
-            {salons.map((s) => (
-              <li key={s.id} className="border-t border-line first:border-t-0 md:[&:nth-child(2)]:border-t-0">
-                <Link href={`/salons/${s.slug}`} className="group grid gap-1 py-5">
-                  <span className="font-heading text-xl font-bold group-hover:underline">{localName(s, locale)}</span>
-                  <span className="text-sm text-muted">{s.area}, {s.district && localName(s.district, locale)} · {t(`audience.${s.audience}`)}</span>
-                  {s.description && <span className="line-clamp-2">{s.description}</span>}
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <SalonList salons={salons.slice(0, 6)} t={t} locale={locale} />
         )}
       </section>
 
