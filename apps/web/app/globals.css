@@ -1,0 +1,55 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/manrope';
+@import '@fontsource-variable/noto-sans-bengali';
+@import '@ketedei/ui/theme.css';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-sunken: var(--sunken);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-field: var(--field);
+  --color-gold: var(--gold);
+  --color-gold-ink: var(--gold-ink);
+  --color-on-gold: var(--on-gold);
+  --color-primary: var(--primary);
+  --color-on-primary: var(--on-primary);
+  --color-danger: var(--danger);
+  --color-success: var(--success);
+  --font-sans: 'Inter Variable', 'Noto Sans Bengali Variable', system-ui, sans-serif;
+  --font-heading: 'Manrope Variable', 'Noto Sans Bengali Variable', system-ui, sans-serif;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 10px;
+}
+
+@layer base {
+  :root { color-scheme: light; }
+  .dark { color-scheme: dark; }
+  * { border-color: var(--line); }
+  body { background: var(--bg); color: var(--ink); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+  h1, h2, h3 { font-family: var(--font-heading); font-weight: 700; letter-spacing: -0.02em; text-wrap: balance; }
+  :lang(bn) :is(h1, h2, h3) { letter-spacing: 0; line-height: 1.35; }
+  :focus-visible { outline: 2px solid var(--gold-ink); outline-offset: 2px; }
+  button:not(:disabled), select, label:has(input[type='checkbox']) { cursor: pointer; }
+}
+
+/* The painted price board that hangs in every salon: name, dotted rule, price. */
+@utility leader {
+  flex: 1;
+  min-width: 1.5rem;
+  border-bottom: 1.5px dotted var(--field);
+  transform: translateY(-0.3em);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}

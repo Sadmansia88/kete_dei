@@ -1,0 +1,2 @@
+{ "name": "@ketedei/validation", "version": "0.1.0", "private": true, "type": "module", "main": "./src/index.ts", "types": "./src/index.ts",
+  "scripts": { "typecheck": "tsc --noEmit" }, "dependencies": { "@ketedei/types": "workspace:*", "@ketedei/business-logic": "workspace:*", "zod": "^4.6.7" }, "devDependencies": { "typescript": "5.9.3" } }

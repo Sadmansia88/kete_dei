@@ -1,0 +1,8 @@
+{
+  "expo": {
+    "name": "Kete Dei", "slug": "kete-dei", "scheme": "ketedei", "version": "0.1.0", "orientation": "portrait", "userInterfaceStyle": "automatic",
+    "ios": { "bundleIdentifier": "com.ketedei.app", "supportsTablet": true },
+    "android": { "package": "com.ketedei.app" },
+    "plugins": ["expo-router", "expo-secure-store", "expo-localization"]
+  }
+}

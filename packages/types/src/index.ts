@@ -1,0 +1,25 @@
+import type { Database } from './database';
+
+export type { Database } from './database';
+
+type Tables = Database['public']['Tables'];
+type Enums = Database['public']['Enums'];
+
+export type Profile = Tables['profiles']['Row'];
+export type Salon = Tables['salons']['Row'];
+export type SalonVerification = Tables['salon_verifications']['Row'];
+export type SalonMember = Tables['salon_members']['Row'];
+export type SalonInvitation = Tables['salon_invitations']['Row'];
+export type Service = Tables['services']['Row'];
+export type BusinessHour = Tables['business_hours']['Row'];
+export type District = Tables['districts']['Row'];
+export type Division = Tables['divisions']['Row'];
+
+export type PlatformRole = Enums['platform_role'];
+export type SalonRole = Enums['salon_role'];
+export type SalonStatus = Enums['salon_status'];
+export type SalonAudience = Enums['salon_audience'];
+export type Locale = Enums['app_locale'];
+
+export type ApiError = { code: string; fields?: Record<string, string> };
+export type ApiResult<T> = { ok: true; data: T } | { ok: false; error: ApiError };
