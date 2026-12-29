@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Form from 'next/form';
 import Link from 'next/link';
 import { localName } from '@ketedei/business-logic';
 import { salonSearchSchema, type SalonSearch } from '@ketedei/validation';
@@ -28,7 +29,7 @@ export default async function SalonsPage({ searchParams }: { searchParams: Promi
     <div className="grid gap-8 py-10">
       <h1 className="text-4xl font-extrabold sm:text-5xl">{t('find.title')}</h1>
       <CategoryFilter t={t} current={search.category} href={(category) => `/salons?${toQuery({ ...search, category, offset: 0 })}`} />
-      <form role="search" className="grid grid-cols-2 items-end gap-4 border-b border-line pb-8 lg:grid-cols-[2fr_1fr_1fr_auto]">
+      <Form action="/salons" role="search" className="grid grid-cols-2 items-end gap-4 border-b border-line pb-8 lg:grid-cols-[2fr_1fr_1fr_auto]">
         <TextField key={`q${search.q}`} label={t('find.query')} name="q" type="search" defaultValue={search.q} className="col-span-2 lg:col-span-1" />
         <SelectField key={`d${search.district}`} label={t('f.district')} name="district" defaultValue={search.district ?? ''}>
           <option value="">{t('find.district.all')}</option>
@@ -48,7 +49,7 @@ export default async function SalonsPage({ searchParams }: { searchParams: Promi
           <NearMe query={toQuery({ ...search, lat: undefined, lng: undefined, offset: 0 })} active={near} />
           {filtered && <Link href="/salons" className="text-sm underline">{t('find.clear')}</Link>}
         </div>
-      </form>
+      </Form>
       {salons.length > 0 ? <SalonList salons={salons} t={t} locale={locale} /> : filtered
         ? <EmptyState title={search.category ? t('cat.empty.title', { category: t(`cat.${search.category}`) }) : t('find.empty.title')} body={t('find.empty.body')} />
         : <EmptyState title={t('home.salons.empty.title')} body={t('home.salons.empty.body')} />}

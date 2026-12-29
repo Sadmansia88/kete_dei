@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next';
+import { Suspense } from 'react';
 import { cookies } from 'next/headers';
 import { Toaster } from 'sonner';
 import { formatBdPhone } from '@ketedei/business-logic';
@@ -6,6 +7,8 @@ import { I18nProvider } from '@/components/i18n-provider';
 import { LiveProvider } from '@/components/live/live-provider';
 import { NoticeListener } from '@/components/live/notice-listener';
 import { BottomNav } from '@/components/layout/bottom-nav';
+import { PageMotion } from '@/components/layout/page-motion';
+import { LogoMark } from '@/components/logo';
 import { SiteHeader } from '@/components/layout/site-header';
 import { env } from '@/lib/env';
 import { getI18n } from '@/lib/i18n';
@@ -33,6 +36,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <body className="min-h-dvh">
         <I18nProvider locale={locale}>
           <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:m-3 focus:rounded-md focus:bg-surface focus:p-3">{t('nav.skip')}</a>
+          <Suspense><PageMotion /></Suspense>
           <SiteHeader />
           {notice && <aside aria-label={t('set.notice.label')} className="bg-gold px-4 py-2 text-center text-sm font-medium text-on-gold">{notice}</aside>}
           {/* The address and this key are public by design; what they can reach is decided by the signed-in person's rights. */}
@@ -42,7 +46,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           </LiveProvider>
           <footer className="border-t border-line bg-sunken">
             <div className="mx-auto flex max-w-6xl flex-wrap items-baseline gap-x-6 gap-y-2 px-4 py-8 sm:px-6">
-              <p className="mr-auto font-heading text-xl font-extrabold">{t('brand')}</p>
+              <p className="mr-auto flex items-center gap-2.5 self-center font-heading text-xl font-extrabold"><LogoMark className="size-10" />{t('brand')}</p>
               {(settings?.support_phone || settings?.support_email) && (
                 <p className="flex flex-wrap gap-x-4 gap-y-1">
                   {t('set.help')}

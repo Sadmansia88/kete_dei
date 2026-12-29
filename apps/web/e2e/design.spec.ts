@@ -62,6 +62,31 @@ test('the home search and the serial example work', async () => {
   await expect(visitor.getByRole('link', { name: new RegExp(name) })).toBeVisible();
 });
 
+test('changing page moves the page and the logo, and respects reduced motion', async ({ browser }) => {
+  const moved = (page: Page) => page.evaluate(() => (window as unknown as { moves: string[] }).moves);
+  for (const reducedMotion of ['no-preference', 'reduce'] as const) {
+    const context = await browser.newContext({ reducedMotion });
+    await context.addInitScript(() => {
+      const moves: string[] = [];
+      (window as unknown as { moves: string[] }).moves = moves;
+      const animate = Element.prototype.animate;
+      Element.prototype.animate = function (...args) { moves.push(this.id || `blade ${this.getAttribute('data-blade')}`); return animate.apply(this, args); };
+    });
+    const page = await context.newPage();
+    await page.goto('/');
+    await page.getByRole('link', { name: 'Browse salons' }).click();
+    await page.waitForURL('**/salons');
+    await expect(page.getByRole('heading', { name: 'Find a salon' })).toBeVisible();
+    const once = ['main', 'blade a', 'blade b'];
+    await expect.poll(() => moved(page)).toEqual(reducedMotion === 'reduce' ? [] : once);
+    await page.goBack();
+    await expect(page.getByRole('heading', { name: 'What do you need today?' })).toBeVisible();
+    await expect.poll(() => moved(page)).toEqual(reducedMotion === 'reduce' ? [] : [...once, ...once]);
+    await expect(page.locator('.load-bar')).toHaveCount(0);
+    await context.close();
+  }
+});
+
 test('a customer sees the line on the slip', async () => {
   await register(visitor, 'Slip Holder', `slip-${run}@ketedei.test`, phone(52));
   const { rows: [{ id: customer }] } = await db.query(`select id from auth.users where email = $1`, [`slip-${run}@ketedei.test`]);

@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { Bell, Menu } from 'lucide-react';
 import { formatNumber } from '@ketedei/business-logic';
+import { LogoMark } from '@/components/logo';
 import { buttonVariants } from '@/components/ui/button';
 import { getI18n } from '@/lib/i18n';
 import { countUnread, getProfile } from '@/services/session';
@@ -31,7 +32,7 @@ export async function SiteHeader() {
   return (
     <header className="sticky top-0 z-20 border-b border-line bg-bg">
       <div className="mx-auto flex h-16 max-w-6xl items-center gap-2 px-4 sm:px-6">
-        <Link href="/" className="mr-auto whitespace-nowrap font-heading text-xl font-extrabold tracking-tight">{t('brand')}</Link>
+        <Link href="/" className="mr-auto flex items-center gap-2 whitespace-nowrap font-heading text-xl font-extrabold tracking-tight"><LogoMark />{t('brand')}</Link>
         <nav aria-label={t('nav.menu')} className="hidden items-center gap-1 md:flex">{items}</nav>
         {profile && (
           <Link href="/notifications" className="relative grid size-10 shrink-0 place-items-center rounded-md hover:bg-sunken" aria-label={unread ? t('nav.notifications.count', { n: formatNumber(unread, locale) }) : t('nav.notifications')}>

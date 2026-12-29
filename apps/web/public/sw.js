@@ -7,7 +7,7 @@ self.addEventListener('push', (event) => {
   event.waitUntil((async () => {
     const pages = await self.clients.matchAll({ type: 'window' });
     if (pages.some((page) => page.focused)) return; // the open page is already showing it
-    await self.registration.showNotification(title, { body, tag, renotify: true, icon: '/icon-192.png', badge: '/icon-192.png', data: { url }, vibrate: [200, 100, 200], requireInteraction: tag === 'turn' });
+    await self.registration.showNotification(title, { body, tag, renotify: true, icon: '/icon-192.png', badge: '/badge-96.png', data: { url }, vibrate: [200, 100, 200], requireInteraction: tag === 'turn' });
   })());
 });
 

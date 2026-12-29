@@ -1,3 +1,4 @@
+import Form from 'next/form';
 import Link from 'next/link';
 import { Search } from 'lucide-react';
 import { buttonVariants } from '@/components/ui/button';
@@ -23,11 +24,11 @@ export default async function HomePage() {
           <div className="grid justify-items-start gap-6">
             <h1 className={cn('font-extrabold whitespace-nowrap', locale === 'bn' ? 'text-[2.6rem] leading-[1.2] sm:text-7xl sm:leading-[1.15]' : 'text-6xl leading-[0.98] sm:text-8xl')}><span className="block">{t('tagline.1')}</span><span className="block">{t('tagline.2')}</span></h1>
             <p className="max-w-[42ch] text-xl text-muted">{t('home.lead')}</p>
-            <form action="/salons" role="search" className="flex w-full max-w-lg rounded-md bg-[#f5f1e9] p-1.5 text-[#171717] focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-gold">
+            <Form action="/salons" role="search" className="flex w-full max-w-lg rounded-md bg-[#f5f1e9] p-1.5 text-[#171717] focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-gold">
               <label htmlFor="home-q" className="sr-only">{t('find.query')}</label>
               <input id="home-q" name="q" type="search" placeholder={t('find.query')} className="h-12 min-w-0 flex-1 bg-transparent px-3 text-base outline-none placeholder:text-[#635f58]" />
               <button type="submit" className={buttonVariants({ variant: 'gold', className: 'h-12' })}><Search aria-hidden /> {t('find.submit')}</button>
-            </form>
+            </Form>
             <p className="flex flex-wrap gap-x-6 gap-y-2"><Link href="/salons" className="underline underline-offset-4">{t('home.browse')}</Link><Link href="/business/new" className="underline underline-offset-4">{t('home.register')}</Link></p>
           </div>
           <SerialDemo />
