@@ -39,9 +39,10 @@ export default async function BookingPage({ params, searchParams }: Props) {
     <div className="mx-auto grid max-w-2xl gap-10 py-12">
       {active && b.salon && <LiveRefresh salonId={b.salon.id} />}
       {called && (
-        <div role="alert" className="grid gap-1 rounded-lg bg-gold p-6 text-on-gold">
+        <div role="alert" className="nudge grid gap-1 overflow-hidden rounded-lg bg-gold p-6 text-on-gold">
           <p className="font-heading text-3xl font-extrabold">{t('bk.called')}</p>
           <p>{t('bk.called.body')}</p>
+          <span aria-hidden className="pole pole-turning -mx-6 mt-4 -mb-6 h-3" />
         </div>
       )}
       <header className="grid gap-2">
@@ -53,8 +54,9 @@ export default async function BookingPage({ params, searchParams }: Props) {
 
       {ticket && (
         // The paper serial slip a salon hands out, torn edge included.
-        <section aria-live="polite" className="dark rounded-lg bg-[#171717] text-ink ring-1 ring-line">
-          <div className="grid justify-items-center gap-1 px-6 pt-8 pb-6">
+        <section aria-live="polite" className="print torn dark rounded-t-lg bg-[#171717] pb-6 text-ink">
+          <div aria-hidden className="pole h-3 rounded-t-lg" />
+          <div className="grid justify-items-center gap-1 px-6 pt-7 pb-6">
             <p className="text-sm text-gold-ink">{t('bk.serial')}</p>
             <p className="font-heading text-8xl leading-none font-extrabold tabular-nums">{formatNumber(ticket.serial_number, locale)}</p>
           </div>
@@ -62,9 +64,15 @@ export default async function BookingPage({ params, searchParams }: Props) {
             <>
               <dl className="grid grid-cols-3 border-t-2 border-dashed border-field px-2 py-6 text-center">
                 {([['bk.now', ticket.now_serving === null ? '–' : formatNumber(ticket.now_serving, locale)], ['bk.ahead', formatNumber(ticket.ahead, locale)], ['bk.expected', formatTime(ticket.expected_at, locale)]] as const).map(([label, value]) => (
-                  <div key={label} className="grid content-between gap-1 px-1"><dt className="text-sm text-muted">{t(label)}</dt><dd className="font-heading text-xl font-bold tabular-nums sm:text-2xl">{value}</dd></div>
+                  <div key={label} className="grid content-between gap-1 px-1"><dt className="text-sm text-muted">{t(label)}</dt><dd className="font-heading text-2xl font-bold tabular-nums sm:text-3xl"><span key={value} className="roll">{value}</span></dd></div>
                 ))}
               </dl>
+              {ticket.ahead <= 8 && (
+                <div role="img" aria-label={`${t('bk.line')}: ${formatNumber(ticket.ahead, locale)}`} className="mb-5 flex items-center justify-center gap-2">
+                  {Array.from({ length: ticket.ahead }, (_, i) => <span key={i} className="size-4 rounded-full border-2 border-ink" />)}
+                  <span className="rounded-full bg-gold px-3 py-0.5 text-sm font-bold text-on-gold">{t('bk.you')}</span>
+                </div>
+              )}
               <p className="px-6 pb-6 text-center text-sm text-muted">{t('bk.live')}</p>
             </>
           )}

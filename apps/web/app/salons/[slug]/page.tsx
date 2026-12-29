@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { MapPin, Phone } from 'lucide-react';
 import { closesNextDay, dhakaNow, directionsUrl, formatBdPhone, formatClock, localName, openShift } from '@ketedei/business-logic';
 import { FavouriteButton } from '@/components/favourite-button';
+import { OpenSign } from '@/components/open-sign';
 import { ReviewItem } from '@/components/review-item';
 import { Rating } from '@/components/stars';
 import { PriceList } from '@/components/price-list';
@@ -37,17 +38,17 @@ export default async function SalonPage({ params }: Props) {
 
   return (
     <article className="py-12">
-      <header className="mb-12 grid gap-3">
+      <header className="mb-12 grid justify-items-start gap-3">
         {salon.status !== 'approved' && <StatusBadge status={salon.status} t={t} />}
         <h1 className="text-4xl font-extrabold sm:text-6xl">{localName(salon, locale)}</h1>
         <p className="text-muted">
-          {salon.area}, {salon.district && localName(salon.district, locale)} · {t(`audience.${salon.audience}`)} ·{' '}
-          <span className={open ? 'font-semibold text-success' : 'font-semibold text-danger'}>{t(open ? 'salon.open' : 'salon.closed')}</span>
+          {salon.area}, {salon.district && localName(salon.district, locale)} · {t(`audience.${salon.audience}`)}
         </p>
+        <OpenSign open={open} t={t} />
         {card?.rating != null && <p><a href="#reviews" className="hover:underline"><Rating rating={card.rating} count={card.review_count} t={t} locale={locale} /></a></p>}
         {salon.description && <p className="max-w-[60ch] text-lg">{salon.description}</p>}
-        <div className="mt-2 flex flex-wrap gap-3">
-          {bookable && <Link href={`/book/${salon.slug}`} className={buttonVariants({ variant: 'gold' })}>{t('salon.book')}</Link>}
+        <div className="mt-2 flex flex-wrap items-center gap-3">
+          {bookable && <Link href={`/book/${salon.slug}`} className={buttonVariants({ variant: 'gold', size: 'lg' })}>{t('salon.book')}</Link>}
           {salon.status === 'approved' && <FavouriteButton salonId={salon.id} saved={saved} signedIn={user !== null} />}
         </div>
       </header>
@@ -56,7 +57,7 @@ export default async function SalonPage({ params }: Props) {
         <div className="grid content-start gap-12">
         <section>
           <h2 className="mb-6 border-b-2 border-gold pb-3 text-2xl">{t('salon.prices')}</h2>
-          {salon.services.length ? <PriceList services={salon.services} locale={locale} /> : <p className="text-muted">{t('salon.prices.empty')}</p>}
+          {salon.services.length ? <PriceList services={salon.services} locale={locale} t={t} /> : <p className="text-muted">{t('salon.prices.empty')}</p>}
         </section>
         {salon.status === 'approved' && (
           <section id="reviews">

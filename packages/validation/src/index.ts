@@ -41,7 +41,9 @@ export const salonProfileSchema = z.object({
 export const verificationSchema = z.object({ contact_name: text(2, 80), trade_license_no: optionalText(60) });
 export const registerSalonSchema = salonProfileSchema.extend(verificationSchema.shape);
 
+const category = z.enum(['haircut', 'shave', 'beard', 'kids', 'styling', 'hair_color', 'hair_treatment', 'massage', 'facial', 'threading', 'nails', 'makeup', 'other'], 'required');
 export const serviceSchema = z.object({
+  category: category.default('other'),
   name: text(2, 80),
   name_bn: optionalName,
   description: optionalText(500),
@@ -163,6 +165,7 @@ export const salonSearchSchema = z.object({
   q: z.string().trim().max(80).optional().catch(undefined),
   district: z.coerce.number().int().min(1).max(64).optional().catch(undefined),
   audience: z.enum(['men', 'women', 'unisex']).optional().catch(undefined),
+  category: category.optional().catch(undefined),
   open: z.literal('1').optional().catch(undefined),
   lat: coordinate(-90, 90),
   lng: coordinate(-180, 180),

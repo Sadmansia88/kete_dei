@@ -3,7 +3,7 @@ import { LoaderCircle } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 export const buttonVariants = cva(
-  'inline-flex items-center justify-center gap-2 rounded-md text-sm font-semibold whitespace-nowrap transition-colors disabled:opacity-60 [&_svg]:size-4 [&_svg]:shrink-0',
+  'inline-flex items-center justify-center gap-2 rounded-md text-sm font-semibold whitespace-nowrap transition active:scale-[0.97] disabled:opacity-60 [&_svg]:size-4 [&_svg]:shrink-0',
   {
     variants: {
       variant: {
@@ -13,7 +13,7 @@ export const buttonVariants = cva(
         ghost: 'text-ink hover:bg-sunken',
         danger: 'border border-danger text-danger hover:bg-danger/10',
       },
-      size: { sm: 'h-9 px-3', md: 'h-11 px-5', icon: 'size-10' },
+      size: { sm: 'h-9 px-3', md: 'h-11 px-5', lg: 'h-13 px-7 text-base', icon: 'size-10' },
     },
     defaultVariants: { variant: 'primary', size: 'md' },
   },

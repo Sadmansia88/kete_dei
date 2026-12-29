@@ -10,9 +10,7 @@
     "test:e2e": "playwright test"
   },
   "dependencies": {
-    "@fontsource-variable/inter": "^6.0.1",
-    "@fontsource-variable/manrope": "^6.0.0",
-    "@fontsource-variable/noto-sans-bengali": "^6.0.0",
+    "@fontsource-variable/anek-bangla": "^6.0.0",
     "@ketedei/business-logic": "workspace:*",
     "@ketedei/i18n": "workspace:*",
     "@ketedei/types": "workspace:*",
@@ -38,12 +36,12 @@
     "@playwright/test": "^1.66.1",
     "@tailwindcss/postcss": "^4.3.5",
     "@types/node": "^22.0.0",
+    "@types/pg": "^8.11.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
-    "tailwindcss": "^4.3.5",
-    "typescript": "5.9.3",
+    "@types/web-push": "^3.6.4",
     "pg": "^8.23.1",
-    "@types/pg": "^8.11.0",
-    "@types/web-push": "^3.6.4"
+    "tailwindcss": "^4.3.5",
+    "typescript": "5.9.3"
   }
 }

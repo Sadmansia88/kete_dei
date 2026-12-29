@@ -2,24 +2,31 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Eye, EyeOff, Pencil, Plus, Trash2 } from 'lucide-react';
-import { formatBdt, formatDuration, localName } from '@ketedei/business-logic';
+import { Eye, EyeOff, ListPlus, Pencil, Plus, Trash2 } from 'lucide-react';
+import { byCategory, formatBdt, formatDuration, localName, SERVICE_CATEGORIES } from '@ketedei/business-logic';
 import type { Service } from '@ketedei/types';
 import { Button } from '@/components/ui/button';
 import { Dialog } from '@/components/ui/dialog';
 import { EmptyState } from '@/components/ui/empty-state';
-import { TextArea, TextField } from '@/components/ui/field';
+import { SelectField, TextArea, TextField } from '@/components/ui/field';
+import { CategoryIcon } from '@/components/category-icon';
 import { useI18n } from '@/components/i18n-provider';
+import { QuickAdd } from './quick-add';
 import { formValues, useSubmit } from '@/hooks/use-submit';
 
-type Open = { kind: 'form'; service?: Service } | { kind: 'delete'; service: Service } | null;
+type Open = { kind: 'quick' } | { kind: 'form'; service?: Service } | { kind: 'delete'; service: Service } | null;
 
 export function ServiceManager({ salonId, services, editable }: { salonId: string; services: Service[]; editable: boolean }) {
   const { t, locale } = useI18n();
   const [open, setOpen] = useState<Open>(null);
   const toggle = useSubmit();
   const base = `/salons/${salonId}/services`;
-  const add = <Button onClick={() => setOpen({ kind: 'form' })}><Plus aria-hidden /> {t('svc.add')}</Button>;
+  const add = (
+    <div className="flex flex-wrap gap-3">
+      <Button variant="gold" onClick={() => setOpen({ kind: 'quick' })}><ListPlus aria-hidden /> {t('svc.quick')}</Button>
+      <Button variant="outline" onClick={() => setOpen({ kind: 'form' })}><Plus aria-hidden /> {t('svc.add')}</Button>
+    </div>
+  );
 
   return (
     <div className="grid gap-6">
@@ -29,8 +36,11 @@ export function ServiceManager({ salonId, services, editable }: { salonId: strin
       </div>
       {!editable && <p className="text-muted">{t('view_only')}</p>}
       {services.length === 0 ? <EmptyState title={t('svc.empty.title')} body={t('svc.empty.body')}>{editable && add}</EmptyState> : (
+        byCategory(services).map((g) => (
+        <section key={g.category}>
+        <h2 className="mb-2 flex items-center gap-3 text-xl"><CategoryIcon category={g.category} className="size-8" />{t(`cat.${g.category}`)}</h2>
         <ul className="border-t border-line">
-          {services.map((s) => {
+          {g.services.map((s) => {
             const name = localName(s, locale);
             return (
               <li key={s.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-line py-4">
@@ -53,9 +63,14 @@ export function ServiceManager({ salonId, services, editable }: { salonId: strin
             );
           })}
         </ul>
+        </section>
+        ))
       )}
-      <Dialog open={open?.kind === 'form'} onOpenChange={() => setOpen(null)} title={t(open?.service ? 'svc.edit' : 'svc.add')}>
-        <ServiceForm base={base} service={open?.service} onDone={() => setOpen(null)} />
+      <Dialog open={open?.kind === 'quick'} onOpenChange={() => setOpen(null)} title={t('svc.quick')} description={t('svc.quick.lead')}>
+        <QuickAdd base={base} existing={services.map((s) => s.name.toLowerCase())} onDone={() => setOpen(null)} />
+      </Dialog>
+      <Dialog open={open?.kind === 'form'} onOpenChange={() => setOpen(null)} title={t(open?.kind === 'form' && open.service ? 'svc.edit' : 'svc.add')}>
+        <ServiceForm base={base} service={open?.kind === 'form' ? open.service : undefined} onDone={() => setOpen(null)} />
       </Dialog>
       {open?.kind === 'delete' && (
         <DeleteDialog path={`${base}/${open.service.id}`} name={localName(open.service, locale)} onDone={() => setOpen(null)} />
@@ -74,6 +89,9 @@ function ServiceForm({ base, service, onDone }: { base: string; service?: Servic
       submit({ method: service ? 'PUT' : 'POST', path: service ? `${base}/${service.id}` : base, body, success: t('action.saved'),
         onSuccess: () => { onDone(); router.refresh(); } });
     }}>
+      <SelectField label={t('cat.label')} name="category" defaultValue={service?.category ?? 'haircut'} error={errors.category} className="sm:col-span-2">
+        {SERVICE_CATEGORIES.map((c) => <option key={c} value={c}>{t(`cat.${c}`)}</option>)}
+      </SelectField>
       <TextField label={t('f.service_name')} name="name" defaultValue={service?.name} error={errors.name} className="sm:col-span-2" />
       <TextField label={t('f.service_name_bn')} name="name_bn" lang="bn" optional defaultValue={service?.name_bn ?? ''} error={errors.name_bn} className="sm:col-span-2" />
       <TextField label={t('f.price')} name="price_bdt" inputMode="decimal" defaultValue={service?.price_bdt} error={errors.price_bdt} />

@@ -1376,6 +1376,7 @@ export type Database = {
       services: {
         Row: {
           archived_at: string | null
+          category: Database["public"]["Enums"]["service_category"]
           created_at: string
           description: string | null
           duration_minutes: number
@@ -1390,6 +1391,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           archived_at?: string | null
+          category?: Database["public"]["Enums"]["service_category"]
           created_at?: string
           description?: string | null
           duration_minutes: number
@@ -1403,6 +1405,7 @@ export type Database = {
         }
         Update: {
           archived_at?: string | null
+          category?: Database["public"]["Enums"]["service_category"]
           created_at?: string
           description?: string | null
           duration_minutes?: number
@@ -1979,6 +1982,7 @@ export type Database = {
       search_salons: {
         Args: {
           p_audience?: Database["public"]["Enums"]["salon_audience"]
+          p_category?: Database["public"]["Enums"]["service_category"]
           p_district_id?: number
           p_lat?: number
           p_lng?: number
@@ -2048,6 +2052,20 @@ export type Database = {
       salon_audience: "men" | "women" | "unisex"
       salon_role: "owner" | "manager" | "receptionist" | "barber"
       salon_status: "pending" | "approved" | "rejected" | "suspended"
+      service_category:
+        | "haircut"
+        | "shave"
+        | "beard"
+        | "kids"
+        | "styling"
+        | "hair_color"
+        | "hair_treatment"
+        | "massage"
+        | "facial"
+        | "threading"
+        | "nails"
+        | "makeup"
+        | "other"
       subscription_status: "trialing" | "active" | "past_due" | "cancelled"
       ticket_status:
         | "waiting"
@@ -2220,6 +2238,21 @@ export const Constants = {
       salon_audience: ["men", "women", "unisex"],
       salon_role: ["owner", "manager", "receptionist", "barber"],
       salon_status: ["pending", "approved", "rejected", "suspended"],
+      service_category: [
+        "haircut",
+        "shave",
+        "beard",
+        "kids",
+        "styling",
+        "hair_color",
+        "hair_treatment",
+        "massage",
+        "facial",
+        "threading",
+        "nails",
+        "makeup",
+        "other",
+      ],
       subscription_status: ["trialing", "active", "past_due", "cancelled"],
       ticket_status: [
         "waiting",

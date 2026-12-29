@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { can, changePercent, csvCell, describeDevice, niceCeiling, reportRange, formatBdt, formatClock, formatDuration, isOpenAt, normalizeBdPhone, remainingSetup, addDays, customerCanChange, formatDistance, openShift, staffSteps } from './index';
+import { byCategory, can, COMMON_SERVICES, SERVICE_CATEGORIES, changePercent, csvCell, describeDevice, niceCeiling, reportRange, formatBdt, formatClock, formatDuration, isOpenAt, normalizeBdPhone, remainingSetup, addDays, customerCanChange, formatDistance, openShift, staffSteps } from './index';
 
 describe('normalizeBdPhone', () => {
   it.each(['01711000001', '+8801711000001', '8801711000001', '01711-000 001', '০১৭১১০০০০০১', '1711000001', '008801711000001'])(
@@ -86,4 +86,11 @@ it('works out report periods, changes and chart tops', () => {
 });
 it('writes CSV cells that cannot run as formulas', () => {
   expect(['=1+1', '+88017', 'Shapla, Dhaka', 'a "b" c', null, 250].map(csvCell)).toEqual(["'=1+1", "'+88017", '"Shapla, Dhaka"', '"a ""b"" c"', '', '250']);
+});
+
+it('groups services in display order and has a common service for every category', () => {
+  const list = [{ category: 'shave' as const, n: 1 }, { category: 'haircut' as const, n: 2 }, { category: 'shave' as const, n: 3 }];
+  expect(byCategory(list).map((g) => [g.category, g.services.map((s) => s.n)])).toEqual([['haircut', [2]], ['shave', [1, 3]]]);
+  expect(new Set(COMMON_SERVICES.map((s) => s.category)).size).toBe(SERVICE_CATEGORIES.length - 1);
+  expect(new Set(COMMON_SERVICES.map((s) => s.name)).size).toBe(COMMON_SERVICES.length);
 });

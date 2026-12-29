@@ -1,6 +1,6 @@
 # Database
 
-Ten migrations in `supabase/migrations`, run in order. 32 public tables, all with Row Level Security.
+Eleven migrations in `supabase/migrations`, run in order. 32 public tables, all with Row Level Security.
 
 ## Rules the database itself enforces
 
@@ -39,6 +39,10 @@ A trigger on `auth.sessions` adds a row to `sign_ins` for every sign-in, on the 
 - **Notices.** Triggers write rows in `notifications`. "Your turn is near" goes out once per ticket, when two or fewer people are ahead.
 - **The clock.** `pg_cron` runs every minute for reminders and push delivery, and every half hour to close past days. Unfinished bookings become `unrecorded`; staff can still mark them finished or missed. Nothing is guessed.
 - **Changing hours.** Saving hours or shifts that would leave appointments outside working time raises `would_strand` until the person confirms.
+
+## Service categories
+
+`services.category` is one of 13 fixed kinds (`haircut`, `shave`, `beard` and so on). `search_salons` takes one as a filter. The names shown to people are in `packages/i18n` under `cat.*`, and the order is in `packages/business-logic/src/categories.ts`. A new category needs a migration that adds the enum value, a name in both languages and a drawing in `category-icon.tsx`; the type checker reports whichever is missing.
 
 ## Money, reviews and complaints
 
@@ -406,6 +410,7 @@ erDiagram
     timestamptz archived_at
     timestamptz created_at
     timestamptz updated_at
+    service_category category
   }
   sign_ins {
     bigint id PK

@@ -126,13 +126,7 @@ importers:
 
   apps/web:
     dependencies:
-      '@fontsource-variable/inter':
-        specifier: ^6.0.1
-        version: 6.0.1
-      '@fontsource-variable/manrope':
-        specifier: ^6.0.0
-        version: 6.0.0
-      '@fontsource-variable/noto-sans-bengali':
+      '@fontsource-variable/anek-bangla':
         specifier: ^6.0.0
         version: 6.0.0
       '@ketedei/business-logic':
@@ -893,14 +887,8 @@ packages:
   '@floating-ui/utils@0.2.13':
     resolution: {integrity: sha512-5dSoJ3TQsGLtUbvINWs/cpQv8VIzMF7s3axJYsYdhE7D8CFVwT60c3RTEuXZVCmwlIp36dqaeBQ5mvy4c0A2jg==}
 
-  '@fontsource-variable/inter@6.0.1':
-    resolution: {integrity: sha512-VFakf7imBMTVCdtuReS2pq/Bg7oD+aN6iEl50LgA9Xtw8+IiI94JDRfTNhzbtSrOB5a30GddSB0xLOxqvaa8Hw==}
-
-  '@fontsource-variable/manrope@6.0.0':
-    resolution: {integrity: sha512-O4giCPekPifcPoOHtKctNVySRelMBhV90JWQr5hWvU/nwRndJ2vl18owMAxeGh4mn2FY2L4+nEyBKLt2wxm9nQ==}
-
-  '@fontsource-variable/noto-sans-bengali@6.0.0':
-    resolution: {integrity: sha512-0Dc+VXLFGonm0gCOmrjRKb+GkD+YajRMd3FqlDyaH65UrqTqMfWYWWGoSTTRnm6hiR1T4VHbPogScF4XT6Hvcg==}
+  '@fontsource-variable/anek-bangla@6.0.0':
+    resolution: {integrity: sha512-HkP/PkYq5Mtu0USd40+OdwwKVEF6WpaD9vFzQgi0UyIAQunXBs/zOxwTBL/YJoaS6eoTe+D4IBRw6rWE7iJZyg==}
 
   '@img/colour@1.1.0':
     resolution: {integrity: sha512-Td76q7j57o/tLVdgS746cYARfSyxk8iEfRxewL9h4OMzYhbW4TAcppl0mT4eyqXddh6L/jwoM75mo7ixa/pCeQ==}
@@ -5489,11 +5477,7 @@ snapshots:
 
   '@floating-ui/utils@0.2.13': {}
 
-  '@fontsource-variable/inter@6.0.1': {}
-
-  '@fontsource-variable/manrope@6.0.0': {}
-
-  '@fontsource-variable/noto-sans-bengali@6.0.0': {}
+  '@fontsource-variable/anek-bangla@6.0.0': {}
 
   '@img/colour@1.1.0':
     optional: true

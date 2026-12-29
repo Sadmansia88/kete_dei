@@ -19,7 +19,7 @@ export type FoundSalon = { [K in keyof Card]: K extends Nullable ? Card[K] : Non
 
 export async function searchSalons(db: Db, search: SalonSearch) {
   const rows = must(await db.rpc('search_salons', {
-    p_query: search.q, p_district_id: search.district, p_audience: search.audience, p_open_now: search.open === '1',
+    p_query: search.q, p_district_id: search.district, p_audience: search.audience, p_category: search.category, p_open_now: search.open === '1',
     p_lat: search.lat, p_lng: search.lng, p_offset: search.offset,
   })) as FoundSalon[];
   return { salons: rows.slice(0, PAGE_SIZE), more: rows.length > PAGE_SIZE };

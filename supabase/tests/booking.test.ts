@@ -263,3 +263,15 @@ it('photos: only a salon\'s own managers may add them', async () => {
   await add(owner);
   await expect(add(other)).rejects.toMatchObject({ code: '42501' });
 });
+
+describe('service categories', () => {
+  it('finds only salons that offer the category now, and still works without one', async () => {
+    const s = await openSalon(await customer('Category Owner'));
+    const has = async (p_category?: 'shave' | 'haircut') => (await anon().rpc('search_salons', { p_query: s.id.slice(0, 0), p_category })).data!.some((r) => r.id === s.id);
+    expect(await has('shave')).toBe(false);
+    const [v] = await sql<{ id: string }>(`insert into services (salon_id, name, price_bdt, duration_minutes, category) values ($1, 'Clean shave', 80, 15, 'shave') returning id`, [s.id]);
+    expect([await has('shave'), await has()]).toEqual([true, true]);
+    await sql(`update services set is_active = false where id = $1`, [v!.id]);
+    expect(await has('shave')).toBe(false);
+  });
+});

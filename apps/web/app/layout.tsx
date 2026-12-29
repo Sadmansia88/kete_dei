@@ -5,6 +5,7 @@ import { formatBdPhone } from '@ketedei/business-logic';
 import { I18nProvider } from '@/components/i18n-provider';
 import { LiveProvider } from '@/components/live/live-provider';
 import { NoticeListener } from '@/components/live/notice-listener';
+import { BottomNav } from '@/components/layout/bottom-nav';
 import { SiteHeader } from '@/components/layout/site-header';
 import { env } from '@/lib/env';
 import { getI18n } from '@/lib/i18n';
@@ -39,16 +40,20 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             {user && <NoticeListener key={user.id} userId={user.id} />}
             <main id="main" className="mx-auto max-w-6xl px-4 pb-24 sm:px-6">{children}</main>
           </LiveProvider>
-          {(settings?.support_phone || settings?.support_email) && (
-            <footer className="border-t border-line">
-              <p className="mx-auto flex max-w-6xl flex-wrap gap-x-4 gap-y-1 px-4 py-6 text-sm sm:px-6">
-                {t('set.help')}
-                {settings.support_phone && <a href={`tel:${settings.support_phone}`} className="underline tabular-nums">{formatBdPhone(settings.support_phone)}</a>}
-                {settings.support_email && <a href={`mailto:${settings.support_email}`} className="underline">{settings.support_email}</a>}
-              </p>
-            </footer>
-          )}
-          <Toaster position="bottom-center" toastOptions={{ style: {
+          <footer className="border-t border-line bg-sunken">
+            <div className="mx-auto flex max-w-6xl flex-wrap items-baseline gap-x-6 gap-y-2 px-4 py-8 sm:px-6">
+              <p className="mr-auto font-heading text-xl font-extrabold">{t('brand')}</p>
+              {(settings?.support_phone || settings?.support_email) && (
+                <p className="flex flex-wrap gap-x-4 gap-y-1">
+                  {t('set.help')}
+                  {settings.support_phone && <a href={`tel:${settings.support_phone}`} className="underline tabular-nums">{formatBdPhone(settings.support_phone)}</a>}
+                  {settings.support_email && <a href={`mailto:${settings.support_email}`} className="underline">{settings.support_email}</a>}
+                </p>
+              )}
+            </div>
+          </footer>
+          <BottomNav />
+          <Toaster position="top-center" offset={76} mobileOffset={76} toastOptions={{ style: {
             background: 'var(--surface)', color: 'var(--ink)', border: '1px solid var(--line)', borderRadius: 6, fontFamily: 'var(--font-sans)' } }} />
         </I18nProvider>
       </body>

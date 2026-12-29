@@ -2,12 +2,12 @@
    Brand gold (#C9A66B) is a fill colour: as text on ivory it only reaches about 2:1.
    gold-ink and muted are darker companions of the brand gold and grey that pass 4.5:1. */
 :root {
-  --bg: #f5f1e9;
+  --bg: #fdfcfa;
   --surface: #ffffff;
-  --sunken: #ebe5d9;
+  --sunken: #f5f1e9;
   --ink: #171717;
   --muted: #635f58;
-  --line: #d9d1c2;
+  --line: #e2dbce;
   --field: #8c867c;
   --gold: #c9a66b;
   --gold-ink: #76581f;
@@ -16,6 +16,7 @@
   --on-primary: #f5f1e9;
   --danger: #a3362b;
   --success: #2c6546;
+  --pole-red: #b5372a;
 }
 .dark {
   --bg: #171717;
@@ -32,4 +33,5 @@
   --on-primary: #171717;
   --danger: #ea9488;
   --success: #8ac5a2;
+  --pole-red: #c9483a;
 }

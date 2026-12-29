@@ -2,9 +2,9 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ChevronRight } from 'lucide-react';
-import { addDays, formatBdt, formatDay, formatDuration, formatTime, localName } from '@ketedei/business-logic';
+import { addDays, formatBdt, formatDay, formatDuration, formatNumber, formatTime, localName } from '@ketedei/business-logic';
 import { uuid } from '@ketedei/validation';
-import { Button, buttonVariants } from '@/components/ui/button';
+import { buttonVariants } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
 import { getI18n } from '@/lib/i18n';
 import { userClient } from '@/lib/supabase';
@@ -14,6 +14,7 @@ import { businessDate, getSalonBySlug } from '@/services/salons';
 import { getProfile, phoneWasDropped } from '@/services/session';
 import { ConfirmBooking } from './confirm';
 import { PhoneForm } from './phone';
+import { ServicePicker } from './services';
 
 type Props = { params: Promise<{ slug: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> };
 
@@ -28,7 +29,7 @@ const Step = ({ title, hint, children }: { title: string; hint?: string; childre
     {children}
   </section>
 );
-const option = 'flex items-center gap-4 border-b border-line py-4 hover:bg-sunken/60';
+const option = 'flex items-center gap-4 border-b border-line py-4 transition-colors hover:bg-sunken';
 
 /** The choices so far live in the address, so Back, refresh and signing in all keep them. */
 export default async function BookPage({ params, searchParams }: Props) {
@@ -52,40 +53,31 @@ export default async function BookPage({ params, searchParams }: Props) {
       <Link href={to} className="shrink-0 text-sm underline" aria-label={`${t('book.change')}: ${label}`}>{t('book.change')}</Link>
     </div>
   );
-  const page = (summary: React.ReactNode, body: React.ReactNode) => (
-    <div className="mx-auto grid max-w-2xl gap-8 py-12">
-      <h1 className="text-3xl sm:text-4xl">{t('book.title', { salon: localName(salon, locale) })}</h1>
+  const page = (step: 1 | 2 | 3 | 4, summary: React.ReactNode, body: React.ReactNode) => (
+    <div className="mx-auto grid max-w-2xl gap-8 py-10">
+      <div className="grid gap-4">
+        <h1 className="text-3xl sm:text-4xl">{t('book.title', { salon: localName(salon, locale) })}</h1>
+        <div className="grid gap-1.5">
+          <p className="text-muted">{t('book.progress', { n: formatNumber(step, locale) })}</p>
+          <div aria-hidden className="h-2.5 overflow-hidden rounded-full bg-sunken"><div className="pole h-full rounded-full transition-[width] duration-500 ease-out" style={{ width: `${step * 25}%` }} /></div>
+        </div>
+      </div>
       {summary && <div className="border-t border-line">{summary}</div>}
-      {body}
+      <div key={`${step}${one('d') ?? ''}`} className="enter">{body}</div>
     </div>
   );
 
   // 1. Services
   if (ids.length === 0) {
-    return page(null, salon.services.length === 0 ? <p className="text-muted">{t('salon.prices.empty')}</p> : (
-      <form className="grid gap-6">
-        <Step title={t('book.services')} hint={t('book.services.hint')}>
-          <ul className="border-t border-line">
-            {salon.services.map((s) => (
-              <li key={s.id}>
-                <label className={option}>
-                  <input type="checkbox" name="s" value={s.id} className="size-5 shrink-0 accent-gold" />
-                  <span className="mr-auto"><span className="block font-medium">{localName(s, locale)}</span><span className="text-sm text-muted">{formatDuration(s.duration_minutes, locale)}</span></span>
-                  <span className="font-heading font-bold tabular-nums">{formatBdt(s.price_bdt, locale)}</span>
-                </label>
-              </li>
-            ))}
-          </ul>
-        </Step>
-        <Button type="submit" className="justify-self-start">{t('book.continue')}</Button>
-      </form>
+    return page(1, null, salon.services.length === 0 ? <p className="text-muted">{t('salon.prices.empty')}</p> : (
+      <Step title={t('book.services')} hint={t('book.services.hint')}><ServicePicker services={salon.services} /></Step>
     ));
   }
   const total = chosen.reduce((sum, s) => sum + s.price_bdt, 0);
   const minutes = chosen.reduce((sum, s) => sum + s.duration_minutes, 0);
   const servicesLine = crumb(t('biz.tab.services'), `${chosen.map((s) => localName(s, locale)).join(', ')} · ${formatDuration(minutes, locale)} · ${formatBdt(total, locale)}`, `/book/${slug}`);
   const options = await barberOptions(salon.id, ids);
-  if (options.length === 0) return page(servicesLine, <EmptyState title={t('brb.empty.title')} body={salon.barbers.length ? t('book.no_barber') : t('salon.call_to_book')} />);
+  if (options.length === 0) return page(2, servicesLine, <EmptyState title={t('brb.empty.title')} body={salon.barbers.length ? t('book.no_barber') : t('salon.call_to_book')} />);
 
   const waitingText = (n: number) => (n === 0 ? t('book.waiting.0') : t('book.waiting', { n: new Intl.NumberFormat(locale === 'bn' ? 'bn-BD' : 'en').format(n) }));
   const serialText = (o: (typeof options)[number]) =>
@@ -96,7 +88,7 @@ export default async function BookPage({ params, searchParams }: Props) {
   const picked = one('b');
   const barber = options.find((o) => o.barber_id === picked);
   if (!barber && picked !== 'any') {
-    return page(servicesLine, (
+    return page(2, servicesLine, (
       <Step title={t('book.barber')}>
         <ul className="border-t border-line">
           {options.length > 1 && (
@@ -123,7 +115,7 @@ export default async function BookPage({ params, searchParams }: Props) {
   const queue = barber ?? soonest;
   const serialOpen = queue?.serial_state === 'open';
   if (mode !== 'appointment' && !(mode === 'serial' && serialOpen)) {
-    return page(summary, (
+    return page(3, summary, (
       <Step title={t('book.mode')}>
         <div className="grid gap-4 sm:grid-cols-2">
           {([['serial', 'book.serial'], ['appointment', 'book.appointment']] as const).map(([m, label]) => {
@@ -134,7 +126,7 @@ export default async function BookPage({ params, searchParams }: Props) {
               {m === 'serial' && <span className={cn('text-sm font-semibold', enabled ? 'text-success' : 'text-danger')}>{queue ? serialText(queue) : t('error.serial_unavailable')}</span>}
             </>;
             const box = 'grid content-start gap-1.5 rounded-lg border p-5';
-            return enabled ? <Link key={m} href={href({ b, m })} className={cn(box, 'border-field bg-surface hover:border-ink')}>{body}</Link>
+            return enabled ? <Link key={m} href={href({ b, m })} className={cn(box, 'border-field bg-surface transition hover:border-ink active:scale-[0.98]')}>{body}</Link>
               : <div key={m} aria-disabled className={cn(box, 'border-line')}>{body}</div>;
           })}
         </div>
@@ -153,7 +145,7 @@ export default async function BookPage({ params, searchParams }: Props) {
     const slots = await availableSlots(db, salon.id, ids, date, barber?.barber_id);
     const at = slots.find((s) => Date.parse(s) === Date.parse(one('t') ?? ''));
     if (!at) {
-      return page(<>{summary}{modeLine}</>, (
+      return page(3, <>{summary}{modeLine}</>, (
         <Step title={t('book.when')}>
           <nav aria-label={t('day.pick')} className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-2">
             {days.map((d) => (
@@ -179,7 +171,7 @@ export default async function BookPage({ params, searchParams }: Props) {
   // 5. Confirm
   const profile = await getProfile();
   const back = href({ b, m: mode, d: when?.date, t: when?.at });
-  return page(<>{summary}{modeLine}{when && crumb(t('book.when'), `${formatDay(when.date, locale)}, ${formatTime(when.at, locale)}`, href({ b, m: mode, d: when.date }))}</>, (
+  return page(4, <>{summary}{modeLine}{when && crumb(t('book.when'), `${formatDay(when.date, locale)}, ${formatTime(when.at, locale)}`, href({ b, m: mode, d: when.date }))}</>, (
     <Step title={t('book.review')}>
       <div className="grid gap-1">
         <p className="flex items-baseline gap-3 font-heading text-xl font-bold"><span>{t('book.total')}</span><span className="leader" aria-hidden /><span className="tabular-nums">{formatBdt(total, locale)}</span></p>
