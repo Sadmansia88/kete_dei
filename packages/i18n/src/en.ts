@@ -662,6 +662,8 @@ export const en = {
   "book.max": "You can choose up to 5 services.",
   "bk.you": "You",
   "bk.line": "The line ahead of you",
+  "credit.by": "Built by {name}",
+  "credit.from": "Dept. of CSE, Daffodil International University",
   "nav.home": "Home",
   "svc.quick": "Add common services",
   "svc.quick.lead": "Type a price next to each service you offer. Leave the rest empty.",

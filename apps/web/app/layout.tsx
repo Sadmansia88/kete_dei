@@ -54,6 +54,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                   {settings.support_email && <a href={`mailto:${settings.support_email}`} className="underline">{settings.support_email}</a>}
                 </p>
               )}
+              <p className="basis-full border-t border-line pt-4 text-sm text-muted">
+                <span className="block font-semibold text-ink">{t('credit.by', { name: 'S M Sadman Al Siam' })}</span>{t('credit.from')}
+              </p>
             </div>
           </footer>
           <BottomNav />

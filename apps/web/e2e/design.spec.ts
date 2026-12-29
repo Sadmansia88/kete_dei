@@ -54,6 +54,7 @@ test('a visitor finds the salon from a category and books with a running total',
 
 test('the home search and the serial example work', async () => {
   await visitor.goto('/');
+  await expect(visitor.getByRole('contentinfo')).toContainText('Built by S M Sadman Al Siam');
   await expect(visitor.getByText('It is your turn!')).toBeVisible({ timeout: 12_000 });
   await visitor.getByRole('button', { name: 'Play again' }).click();
   await expect(visitor.getByText('It is your turn!')).toHaveCount(0);
