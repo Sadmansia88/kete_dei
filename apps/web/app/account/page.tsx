@@ -5,13 +5,13 @@ import { formatBdPhone, localName } from '@ketedei/business-logic';
 import { StatusBadge } from '@/components/status-badge';
 import { buttonVariants } from '@/components/ui/button';
 import { getI18n } from '@/lib/i18n';
-import { getMyWork, requireProfile } from '@/services/session';
+import { getMyWork, phoneWasDropped, requireProfile } from '@/services/session';
 import { AcceptInvitation, ProfileForm } from './forms';
 
 export const generateMetadata = async (): Promise<Metadata> => ({ title: (await getI18n()).t('account.title') });
 
 export default async function AccountPage() {
-  const [{ t, locale }, { profile, user }, { salons, invitations }] = await Promise.all([getI18n(), requireProfile(), getMyWork()]);
+  const [{ t, locale }, { profile, user }, { salons, invitations }, dropped] = await Promise.all([getI18n(), requireProfile(), getMyWork(), phoneWasDropped()]);
   return (
     <div className="grid gap-12 py-12">
       <div className="grid gap-3">
@@ -21,6 +21,7 @@ export default async function AccountPage() {
       <div className="grid gap-12 lg:grid-cols-2">
         <section className="grid content-start gap-5">
           <h2 className="border-b border-line pb-3 text-2xl">{t('account.details')}</h2>
+          {dropped && <p role="status" className="border-l-4 border-gold pl-4">{t('account.phone_dropped')}</p>}
           <ProfileForm email={user.email ?? ''} fullName={profile.full_name}
             phone={profile.phone ? formatBdPhone(profile.phone) : ''} locale={profile.locale} />
         </section>

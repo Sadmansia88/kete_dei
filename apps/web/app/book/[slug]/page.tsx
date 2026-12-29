@@ -11,8 +11,9 @@ import { userClient } from '@/lib/supabase';
 import { cn } from '@/lib/utils';
 import { availableSlots, barberOptions } from '@/services/bookings';
 import { businessDate, getSalonBySlug } from '@/services/salons';
-import { getProfile } from '@/services/session';
+import { getProfile, phoneWasDropped } from '@/services/session';
 import { ConfirmBooking } from './confirm';
+import { PhoneForm } from './phone';
 
 type Props = { params: Promise<{ slug: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> };
 
@@ -186,7 +187,7 @@ export default async function BookPage({ params, searchParams }: Props) {
         {!when && queue && <p className="font-semibold text-success">{serialText(queue)}</p>}
       </div>
       {!profile ? <Link href={`/login?next=${encodeURIComponent(back)}`} className={buttonVariants({ className: 'justify-self-start' })}>{t('book.signin')}</Link>
-        : !profile.phone ? <div className="grid justify-items-start gap-3"><p>{t('book.phone')}</p><Link href="/account" className={buttonVariants()}>{t('nav.account')}</Link></div>
+        : !profile.phone ? <PhoneForm fullName={profile.full_name} locale={profile.locale} reason={t((await phoneWasDropped()) ? 'account.phone_dropped' : 'book.phone')} />
         : <ConfirmBooking name={profile.full_name} retryHref={href({ b, m: when ? mode : undefined, d: when?.date })}
             booking={{ salon_id: salon.id, service_ids: ids, barber_id: barber?.barber_id ?? null, mode: when ? 'appointment' : 'live_serial', date: when?.date ?? null, starts_at: when?.at ?? null }} />}
     </Step>

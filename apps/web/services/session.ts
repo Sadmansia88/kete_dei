@@ -17,6 +17,12 @@ export async function requireProfile() {
   return { user, profile, db: await userClient() };
 }
 
+/** Sign-up leaves out a number that another account already has. It is said here, after the email is confirmed, so the sign-up form cannot be used to find out whose number is registered. */
+export async function phoneWasDropped() {
+  const [user, profile] = await Promise.all([getUser(), getProfile()]);
+  return Boolean(profile && !profile.phone && user?.user_metadata.phone);
+}
+
 export async function requireSuperAdmin() {
   const session = await requireProfile();
   if (session.profile.platform_role !== 'super_admin') notFound();
